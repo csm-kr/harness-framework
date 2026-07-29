@@ -2,12 +2,14 @@
 
 ## 디렉토리 구조
 ```
+{이 프로젝트의 디렉토리 구조 (예:
 src/
 ├── app/               # 페이지 + API 라우트
 ├── components/        # UI 컴포넌트
 ├── types/             # TypeScript 타입 정의
 ├── lib/               # 유틸리티 + 헬퍼
 └── services/          # 외부 API 래퍼
+)}
 ```
 
 ## 패턴
@@ -22,13 +24,12 @@ src/
 
 ## 상태 관리
 {상태 관리 방식 (예: 서버 상태는 Server Components, 클라이언트 상태는 useState/useReducer)}
-앱 레벨 vs 서버 영속 상태 구분은 [STATE](./STATE.md) 참조.
 
 ## 프로덕션 스택
 | 레이어 | 사용 기술 | 비고 |
 |---|---|---|
 | 프레임워크 | {예: Next.js 15} | |
-| DB | {예: SQLite + Prisma} | 스키마는 [DB](./DB.md) |
+| DB | {예: SQLite + Prisma} | |
 | 인증 | {예: NextAuth} | |
 | 호스팅 | {예: Vercel} | |
 
