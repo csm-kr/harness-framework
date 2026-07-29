@@ -1,6 +1,6 @@
 ---
 name: harness
-description: Harness 스펙 주도 개발 워크플로우(A 설치 → B 준비 → C 논의 → D step 설계 → E 파일 생성 → F 비대화형 실행)를 진행할 때 사용. 기획→설계→구현을 phase·step 단위로 쪼개 실행하거나 이 프로젝트를 harness 방식으로 시작할 때.
+description: Harness 스펙 주도 개발 워크플로우(A 골격확인 → B 준비 → C 논의 → D step 설계 → E 파일 생성 → F 비대화형 실행 → G 마무리 점검)를 진행할 때 사용. 기획→설계→구현을 phase·step 단위로 쪼개 실행하거나 이 프로젝트를 harness 방식으로 시작할 때.
 ---
 
 이 프로젝트는 Harness 프레임워크를 사용한다. 아래 워크플로우에 따라 작업을 진행하라.
@@ -23,7 +23,7 @@ ls CLAUDE.md docs/ scripts/execute.py 2>&1
 **없으면 `/harness:init` 을 먼저 실행한다.** 이유: 플러그인은 스킬과 훅만 주고 파일을 복사하지 않는다.
 골격 없이 B 로 넘어가면 읽을 정본도, 실행할 스크립트도 없어 워크플로우가 성립하지 않는다.
 
-**선택 플러그인** — 없어도 A~F 는 그대로 돈다. 사용자가 원하거나 아래 상황에 해당할 때만 설치를 제안한다.
+**선택 플러그인** — 없어도 A~G 는 그대로 돈다. 사용자가 원하거나 아래 상황에 해당할 때만 설치를 제안한다.
 
 - gstack (`/design-review` — UI step 화면 검증):
   `git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git ~/.claude/skills/gstack && cd ~/.claude/skills/gstack && ./setup`
@@ -56,7 +56,7 @@ ls CLAUDE.md docs/ scripts/execute.py 2>&1
   - **lint·build·test 커맨드** (`CLAUDE.md §명령어`) — 웹=`npm run lint/build/test`. 게임=엔진 빌드·구동, 이미지 생성=생성 결과 검증, 파이썬=`ruff`/`pytest` 등으로 교체. 이 커맨드는 각 step AC(execute.py 자가검증)의 객관적 공통 부분집합이다.
   - **TDD 가드** — 플러그인 훅이 소유하며 기본 대상은 `.ts/.tsx/.js/.jsx/.mjs/.py` 다. 그 밖의 구현 확장자(`.gd`·`.rs`·`.go` 등)를 쓰면 **프로젝트에 `.claude/hooks/tdd-guard.js` 를 두면 플러그인 기본 가드 대신 그쪽이 실행된다**(플러그인 파일은 직접 못 고친다 — 업데이트 때 유실된다). 안 바꾸면 그 스택에선 TDD 가드가 무력해진다.
   - **위험 명령 차단** — 플러그인 훅이 `rm -rf`·`git push --force`·`git reset --hard`·`DROP TABLE`·`db reset` 을 막는다. 이 프로젝트만의 파괴적 명령(예: 엔진 `clean`, 데이터셋 삭제 스크립트)은 프로젝트 `.claude/settings.json` 에 `PreToolUse[Bash]` 훅을 **추가**해 막는다(훅은 합쳐지므로 덮어쓸 필요가 없다).
-  - **정성 체크리스트**(`/review` 14항목) — 이 프로젝트에 없는 렌즈(예: 화면 없는 CLI 는 스크린·디자인 항목)는 N/A 처리 규칙을 합의한다.
+  - **phase 마무리 점검**(G 단계 `/harness:review` 7항목) — 6번 항목이 "이 프로젝트가 꺼내둔 선택 정본과의 정합" 이므로, 여기서 꺼내기로 한 정본이 곧 그 점검 범위가 된다.
 - **CLAUDE.md 완성 (D 설계 전 선행)**: 논의에서 합의된 내용으로 `CLAUDE.md`의 해당 카테고리 placeholder를 이 개발에 맞게 채워 완성한다:
   - **기술 스택 · 아키텍처 CRITICAL 규칙 · 개발 프로세스** — 합의된 값으로 채운다.
   - **명령어** — 프로젝트 스택에 맞게 교체한다(웹=npm/playwright, 게임=엔진 빌드·구동, 이미지 생성=생성 결과 검증 등). 웹 전용 예시를 그대로 두지 마라.
@@ -97,7 +97,7 @@ step 구현 위임은 F 단계의 `execute.py` 가 담당한다(각 step 을 독
 
 > step에서 이 가드를 우회하지 마라. 이유: TDD·안전 규칙은 `docs/RULES.md`의 불변 규칙이며, 훅이 막은 작업은 규칙 위반 신호다.
 
-> **확인 기준은 2계층이다** — ① **step AC**(step{N}.md, execute.py 세션이 자가검증하는 전방 게이트: lint·build·test 등 실행 가능 커맨드) · ② **PreToolUse 가드 훅**(TDD 가드·위험 명령 차단·`.env` 접근 차단). **CLAUDE.md §명령어의 검증 커맨드 = 모든 step AC의 객관적 공통 부분집합**이다. step AC가 "이 step이 제 일을 했는가"를 묻고, 가드 훅이 테스트 없는 편집·파괴적 명령·비밀 노출을 도구 실행 직전에 사전 차단한다.
+> **확인 기준은 3계층이다** — ① **step AC**(step{N}.md, execute.py 세션이 자가검증하는 전방 게이트: lint·build·test 등 실행 가능 커맨드) · ② **PreToolUse 가드 훅**(TDD 가드·위험 명령 차단·`.env` 접근 차단) · ③ **phase 마무리 점검**(G 단계 `/harness:review`, 누적 diff 7항목). **CLAUDE.md §명령어의 검증 커맨드 = 모든 step AC의 객관적 공통 부분집합**이다. ①은 "이 step이 제 일을 했는가", ②는 도구 실행 직전 사전 차단, ③은 "합쳐진 결과가 PRD와 맞는가" — ①②는 범위가 좁아 누적 결과의 어긋남을 못 본다.
 
 설계 원칙:
 
@@ -249,10 +249,17 @@ UI를 변경하는 step이면 아래 **디자인 리뷰 AC**도 통과해야 한
 
 ### F. 실행
 
+**이 단계는 사용자가 터미널에서 돌린다.** 커맨드를 안내하고, 실행이 끝나면 G 로 넘어온다고 알려라.
+
 ```bash
 python3 scripts/execute.py {task-name}        # 순차 실행
 python3 scripts/execute.py {task-name} --push  # 실행 후 push
 ```
+
+> **이 세션에서 직접 실행하지 마라.** `execute.py` 는 step 마다 `claude -p` 자식 세션을 띄우고
+> **step 당 최대 30분**(`timeout=1800`)을 기다린다. Bash 도구의 최대 타임아웃은 10분이라 잘리고,
+> 부모 세션이 몇 시간 idle 하며 대기하게 된다. 사용자 입력을 전혀 기다리지 않는 완전 비대화형이라
+> 붙잡고 있을 이유도 없다. 사용자가 굳이 세션에서 돌리길 원하면 **백그라운드로** 띄워라.
 
 execute.py가 자동으로 처리하는 것:
 

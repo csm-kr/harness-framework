@@ -57,7 +57,7 @@ npx playwright test  # E2E (헤드리스) — 화면/플로우가 있을 때
 
 | 스킬 | 용도 |
 |---|---|
-| `/harness:harness` | A~F 워크플로우 진행 |
+| `/harness:harness` | A~G 워크플로우 진행 |
 | `/harness:init` | 하니스 골격 주입 (최초 1회) |
 | `/harness:review` | 누적 diff 를 정본과 대조하는 통합 리뷰 |
 | `/harness:ponytail*` | 과설계 억제 (6개 — 본체·review·audit·debt·gain·help) |
@@ -65,6 +65,6 @@ npx playwright test  # E2E (헤드리스) — 화면/플로우가 있을 때
 | `/harness:improve-token-efficiency` | 세션 토큰/비용 효율 분석 |
 | `/harness:ai-readiness-cartography` | 레포 AI-readiness 감사 대시보드 |
 
-**선택 설치** — 없어도 A~F 는 그대로 돈다. 필요할 때만 깐다.
+**선택 설치** — 없어도 A~G 는 그대로 돈다. 필요할 때만 깐다.
 - gstack: UI step 을 `/design-review` 로 검증하고 싶을 때.
 - superpowers: C 논의에서 `brainstorming` 으로 대안을 발산하고 싶을 때.

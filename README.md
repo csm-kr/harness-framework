@@ -6,34 +6,98 @@
 
 ---
 
-## 🚀 설치 — 그 프로젝트에서만
+## 🚀 Quick Start
+
+`🖥️` = 터미널 · `💬` = Claude 세션. **둘을 오간다** — 이유는 4번에 있다.
+
+### 1. 설치 — 그 프로젝트에서만 🖥️
 
 ```bash
 cd my-project
 claude plugin marketplace add csm-kr/harness-framework --scope project
 claude plugin install harness@harness-framework -s project
+claude plugin list        # harness@harness-framework 가 ✔ enabled 여야 한다
 ```
 
 `-s project` 는 `.claude/settings.json` 에 기록되므로 **레포를 클론한 팀원은 아무것도 안 해도 붙는다.**
-개인용으로만 쓰려면 `-s local` (`.claude/settings.local.json`, gitignore 대상).
-`-s user` 는 모든 프로젝트에 붙는다 — ponytail 룰셋이 따라다니므로 권장하지 않는다.
+개인용이면 `-s local`(`.claude/settings.local.json`, gitignore). `-s user` 는 모든 프로젝트에 붙어
+ponytail 이 따라다니므로 권장하지 않는다.
 
-설치 후 새 Claude 세션에서:
+이 시점에 프로젝트에 생기는 건 `.claude/settings.json` 한 줄뿐이다. **파일은 아직 안 온다.**
+
+### 2. 골격 주입 💬
 
 ```
-/harness:init          # 골격 주입 (프로젝트당 1회)
-/harness:harness       # A~F 워크플로우
+/harness:init
 ```
 
-> **`/harness:init` 을 건너뛰지 마라.** 플러그인은 **스킬과 훅만** 준다 — 파일은 복사하지 않는다.
-> `docs/` 정본도 `scripts/execute.py` 도 없는 상태에서 워크플로우를 시작하면 B 단계에서 멈춘다.
+플러그인은 **스킬과 훅만** 준다. 파일 복사는 이 스킬이 한다. 건너뛰면 3번이 B 단계에서 멈춘다.
 
-설치 확인:
+```
+my-project/
+├── CLAUDE.md                  ← 얇은 라우터 ({프로젝트명} 등 빈칸 상태)
+├── docs/                      ← 기본 정본 6개
+│   ├── PRD.md  USER_FLOW.md
+│   ├── ARCHITECTURE.md  ADR.md
+│   └── RULES.md  ISSUES.md
+├── scripts/
+│   ├── execute.py             ← step 실행기
+│   └── test_execute.py
+└── .claude/settings.json      ← .env 접근 차단
+```
+
+### 3. 무엇을 어떻게 만들지 정한다 💬
+
+```
+/harness:harness
+```
+
+`A 골격확인 → B 준비 → C 논의 → D step 설계 → E 파일 생성`
+
+C 논의는 `/harness:grilling` 으로 **한 번에 하나씩** 묻는다 — 무엇을 만드는가, 스택, 검증 방식,
+가드, 필요한 선택 정본. 그 결과로 `CLAUDE.md` 빈칸과 `docs/PRD.md` 가 채워지고 `phases/` 가 생긴다.
+
+```
+my-project/
+├── CLAUDE.md                  ← 채워짐
+├── docs/                      ← 채워짐 (+ C 에서 꺼낸 선택 정본)
+└── phases/                    ← 새로 생김
+    ├── index.json             ← 전체 phase 현황
+    └── 0-mvp/
+        ├── index.json         ← step 목록·상태
+        ├── step0.md           ← 각 step 지시서 (작업·AC·금지)
+        ├── step1.md
+        └── ...
+```
+
+### 4. 실행 🖥️
 
 ```bash
-claude plugin list          # harness@harness-framework 가 ✔ enabled 여야 한다
-claude plugin details harness
+python3 scripts/execute.py 0-mvp          # 순차 실행 (자가 교정 포함)
+python3 scripts/execute.py 0-mvp --push   # 실행 후 push
 ```
+
+> **여기만 터미널인 이유** — `execute.py` 는 step 마다 `claude -p` 자식 세션을 띄우고
+> **step 당 최대 30분**을 기다린다. Claude 세션 안에서 돌리면 ① 도구 타임아웃(최대 10분)에 잘리고
+> ② 부모 세션이 몇 시간 idle 하며 대기하고 ③ Claude 안에서 Claude 를 띄우는 중첩이 된다.
+> 사용자 입력을 전혀 기다리지 않는 **완전 비대화형**이라 붙잡고 있을 이유가 없다.
+> (굳이 세션에서 돌리려면 백그라운드로 띄워야 한다.)
+
+`feat-0-mvp` 브랜치를 만들고, 매 step 프롬프트에 `CLAUDE.md` + `docs/*.md` 를 주입하고,
+실패하면 에러를 피드백해 3회까지 재시도하고, 코드(`feat`)와 메타데이터(`chore`)를 분리 커밋한다.
+
+### 5. 마무리 점검 💬
+
+```
+/harness:review
+```
+
+step 이 전부 통과해도 **합쳐진 결과가 PRD 와 어긋날 수 있다.** 누적 diff 를 정본과 7항목으로
+대조한다 — 빠진 유저 플로우 분기, `completed` 인데 실제로는 미완인 step, 갱신 안 된 정본.
+
+---
+
+**두 번째 phase부터는 3~5만 반복한다.** 1·2는 프로젝트당 1회다.
 
 ---
 
@@ -52,7 +116,7 @@ claude plugin details harness
 | 스킬 | 용도 |
 |---|---|
 | `/harness:init` | 골격 주입 — `template/` → 프로젝트 (프로젝트당 1회) |
-| `/harness:harness` | A~F 워크플로우 진행 |
+| `/harness:harness` | A~G 워크플로우 진행 |
 | `/harness:grilling` | 결정을 하나씩 캐묻는다 — C 논의의 기본 진행 방식 |
 | `/harness:review` | phase 마무리 — 누적 diff 를 정본과 대조 (7항목) |
 | `/harness:ponytail` 외 5 | 과설계 억제 — `-review` `-audit` `-debt` `-gain` `-help` |
@@ -65,7 +129,7 @@ claude plugin details harness
 
 세션당 상시 비용은 **~2,500 토큰**이다(`claude plugin details harness` 로 실측). 스킬은 **description 만 상시**고 본문은 부를 때만 로드된다.
 
-### 선택 설치 — 없어도 A~F 는 그대로 돈다
+### 선택 설치 — 없어도 A~G 는 그대로 돈다
 
 - **gstack** — UI step 을 `/design-review` 로 검증하고 싶을 때.
   `git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git ~/.claude/skills/gstack && cd ~/.claude/skills/gstack && ./setup`
@@ -76,37 +140,33 @@ claude plugin details harness
 
 ## 워크플로우 — `/harness:harness`
 
-| 단계 | 내용 |
-|---|---|
-| **A. 골격 확인** | `docs/`·`CLAUDE.md`·`execute.py` 유무 확인 → 없으면 `/harness:init` |
-| **B. 준비** | 프로젝트에 **실제로 있는** 정본만 읽고 설계 의도 파악 |
-| **C. 논의** | `/harness:grilling` 으로 **뭘 만드는지**부터 스택·검증·가드까지 하나씩 합의. 선택 정본을 꺼내고 `CLAUDE.md`·`PRD.md` 를 채운다 |
-| **D. Step 설계** | 검증 도구 우선 → step 초안, AC 는 PRD 에서 도출 |
-| **E. 파일 생성** | `phases/{task}/index.json` + `step{N}.md` |
-| **F. 실행** | `python3 scripts/execute.py {task}` |
-| **G. 마무리** | 모든 step 완료 후 `/harness:review` — 누적 diff 점검 (건너뛰지 않는다) |
+| 단계 | 어디서 | 내용 |
+|---|---|---|
+| **A. 골격 확인** | 💬 | `docs/`·`CLAUDE.md`·`execute.py` 유무 확인 → 없으면 `/harness:init` |
+| **B. 준비** | 💬 | 프로젝트에 **실제로 있는** 정본만 읽고 설계 의도 파악 |
+| **C. 논의** | 💬 | `/harness:grilling` 으로 **뭘 만드는지**부터 스택·검증·가드까지 하나씩 합의. 선택 정본을 꺼내고 `CLAUDE.md`·`PRD.md` 를 채운다 |
+| **D. Step 설계** | 💬 | 검증 도구 우선 → step 초안, AC 는 PRD 에서 도출 |
+| **E. 파일 생성** | 💬 | `phases/{task}/index.json` + `step{N}.md` |
+| **F. 실행** | 🖥️ | `python3 scripts/execute.py {task}` — **터미널**. 세션에서 돌리면 도구 타임아웃에 잘린다 |
+| **G. 마무리** | 💬 | 모든 step 완료 후 `/harness:review` — 누적 diff 점검 (건너뛰지 않는다) |
 
-```bash
-python3 scripts/execute.py {task}          # phase 순차 실행 (자가 교정 포함)
-python3 scripts/execute.py {task} --push   # 실행 후 원격에 push
-```
-
-execute.py 가 자동 처리하는 것: `feat-{task}` 브랜치 · 가드레일 주입(CLAUDE.md + docs) · 완료 step summary 누적 · 실패 시 3회 재시도 · 2단계 커밋(코드/메타데이터 분리) · 타임스탬프 기록.
+F 단계의 `execute.py` 가 자동 처리하는 것: `feat-{task}` 브랜치 · 가드레일 주입(CLAUDE.md + docs) · 완료 step summary 누적 · 실패 시 3회 재시도 · 2단계 커밋(코드/메타데이터 분리) · 타임스탬프 기록.
 
 자세한 내용은 [skills/harness/SKILL.md](./skills/harness/SKILL.md).
 
 ---
 
-## 검증 — "확인 기준"의 2계층
+## 검증 — "확인 기준"의 3계층
 
 | 계층 | 무엇 | 어디 | 시점 |
 |---|---|---|---|
 | ① **Step AC** | 이 step 이 PRD 요구를 충족하는가 (lint·build·test 등 실행 가능 커맨드) | `step{N}.md` §AC | step 진행 중 (전방 게이트) |
 | ② **PreToolUse 가드 훅** | 테스트 없는 편집·파괴적 명령·비밀 노출 사전 차단 | 플러그인 훅 + 프로젝트 `permissions.deny` | 도구 실행 직전 |
+| ③ **phase 마무리 점검** | 합쳐진 결과가 PRD 와 맞는가 (7항목) | `/harness:review` — 워크플로우 G | phase 끝 |
 
 **`CLAUDE.md` §명령어의 검증 커맨드 = 모든 step AC 의 객관적 공통 부분집합**이다.
 
-여기에 **③ phase 마무리 점검**이 붙는다 — 워크플로우 G 단계에서 `/harness:review` 로 누적 diff 를 정본과 대조한다. step 검증은 그 step 하나만 보므로, step 10개가 개별적으로 다 통과해도 합쳐진 결과가 PRD 와 어긋날 수 있다. 빠진 유저 플로우 분기 · `completed` 로 표시됐지만 미완인 step · 갱신 안 된 정본은 누적 diff 를 봐야 보인다.
+①②는 **범위가 좁다** — 각각 step 하나, 도구 호출 하나만 본다. step 10개가 개별적으로 다 통과해도 합쳐진 결과가 PRD 와 어긋날 수 있다. 빠진 유저 플로우 분기 · `completed` 로 표시됐지만 미완인 step · 갱신 안 된 정본은 **누적 diff 를 봐야만** 보인다. 그래서 ③ 이 있다.
 
 ### 가드 3종 — 고치는 위치가 다르다
 
