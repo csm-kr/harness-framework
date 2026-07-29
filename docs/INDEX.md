@@ -46,7 +46,8 @@
 | [RULES](./RULES.md) | 절대 어기면 안 되는 불변 규칙 |
 
 ## 🔌 플러그인 (워크플로우 필수)
-`/harness` 워크플로우(A 단계)는 두 플러그인의 스킬을 사용한다.
+하니스 자체가 플러그인이다(`harness@harness-framework`) — 설치·스킬 목록은 [README](../README.md) §Quick Start.
+`/harness:harness` 워크플로우(A 단계)는 추가로 아래 두 플러그인의 스킬을 사용한다.
 
 ### gstack — <https://github.com/garrytan/gstack>
 - 설치: `git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git ~/.claude/skills/gstack && cd ~/.claude/skills/gstack && ./setup`

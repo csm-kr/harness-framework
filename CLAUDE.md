@@ -29,7 +29,7 @@
 5. **Ref 규칙** — 각 문서는 상단에 `> **Refs**: [문서](상대경로) · …` 한 줄로 관련 정본을 가리킨다. Refs가 끊기면 lint에서 고아로 잡는다.
 6. **Completion summary** — 작업 끝에: 바꾼 것 · 읽은 문서 · 갱신한 문서 · 돌린 검증 · 남은 위험 · LOG append 여부.
 
-> 이 파일의 아래 카테고리(기술 스택·아키텍처 규칙·개발 프로세스)는 `/harness` **C. 논의 후, D. Step 설계 전에** 합의 내용으로 채워 완성한다.
+> 이 파일의 아래 카테고리(기술 스택·아키텍처 규칙·개발 프로세스)는 `/harness:harness` **C. 논의 후, D. Step 설계 전에** 합의 내용으로 채워 완성한다.
 
 ## 기술 스택
 - {프레임워크 (예: Next.js 15)}
@@ -56,7 +56,10 @@ npm run test         # 단위/컴포넌트/통합 (Vitest + RTL)
 npx playwright test  # E2E (헤드리스) — 화면/플로우가 있을 때
 
 ## 플러그인 스킬
-워크플로우(`/harness`)는 두 플러그인의 스킬을 사용한다. 설치는 README §플러그인 / 워크플로우 A 단계 참고.
+하니스 자체가 플러그인이다 — `/plugin marketplace add csm-kr/harness-framework` 후 `/plugin install harness@harness-framework`.
+`/harness:onboard`(전역 환경 세팅) · `/harness:harness`(워크플로우) · `/harness:review`(정본 대조 리뷰) · `/harness:ponytail*`(과설계 억제)를 제공한다.
+
+워크플로우(`/harness:harness`)는 추가로 아래 두 플러그인의 스킬을 사용한다. 설치는 README §플러그인 / 워크플로우 A 단계 참고.
 
 ### gstack
 - 사용 가능한 스킬: `/office-hours`, `/plan-ceo-review`, `/plan-eng-review`, `/plan-design-review`, `/design-consultation`, `/design-shotgun`, `/design-html`, `/review`, `/ship`, `/land-and-deploy`, `/canary`, `/benchmark`, `/browse`, `/connect-chrome`, `/qa`, `/qa-only`, `/design-review`, `/setup-browser-cookies`, `/setup-deploy`, `/setup-gbrain`, `/retro`, `/investigate`, `/document-release`, `/document-generate`, `/codex`, `/cso`, `/autoplan`, `/plan-devex-review`, `/devex-review`, `/careful`, `/freeze`, `/guard`, `/unfreeze`, `/gstack-upgrade`, `/learn`.
