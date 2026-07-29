@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# tdd-guard.sh 검증 — 실제 hook JSON 을 파이프해 allow/deny 를 확인한다.
+# 사용법: bash .claude/hooks/test_tdd_guard.sh [가드-스크립트-경로]
+
+set -u
+
+GUARD="${1:-$(dirname "$0")/tdd-guard.sh}"
+FIX=$(mktemp -d)
+trap 'rm -rf "$FIX"' EXIT
+
+mkdir -p "$FIX/src" "$FIX/tests" "$FIX/packages/web/src" "$FIX/packages/api/src"
+
+# 패키지 매니페스트 (루트 = 단일 패키지, packages/* = 모노레포 하위 패키지)
+echo '{}' > "$FIX/package.json"
+echo '{}' > "$FIX/packages/web/package.json"
+echo '{}' > "$FIX/packages/api/package.json"
+
+: > "$FIX/src/utils.ts";   : > "$FIX/src/utils.test.ts"   # 코로케이션
+: > "$FIX/src/foo.ts"                                     # 테스트 없음
+: > "$FIX/src/latest.ts"                                  # 'latest' 부분 문자열 함정
+: > "$FIX/src/central.ts"; : > "$FIX/tests/central.test.ts"
+: > "$FIX/packages/web/src/shared.ts"                     # web 엔 테스트 없음
+: > "$FIX/packages/api/src/shared.ts"; : > "$FIX/packages/api/src/shared.test.ts"
+: > "$FIX/packages/web/src/central2.ts"; : > "$FIX/tests/central2.test.ts"
+: > "$FIX/src/mod.py";     : > "$FIX/tests/test_mod.py"
+: > "$FIX/src/nomod.py"
+
+# PROJECT_ROOT 바깥 파일 (플러그인/외부 레포 편집) — 탐색 루트는 그 파일의 디렉터리
+OUT=$(mktemp -d)
+trap 'rm -rf "$FIX" "$OUT"' EXIT
+mkdir -p "$OUT/scripts"
+: > "$OUT/scripts/ext.py"; : > "$OUT/scripts/test_ext.py"
+: > "$OUT/scripts/bare.py"
+
+pass=0; fail=0
+
+check() {
+  local want="$1" rel="$2" out got path
+  case "$rel" in /*) path="$rel" ;; *) path="$FIX/$rel" ;; esac
+  out=$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s"}}' "$path" \
+        | CLAUDE_PROJECT_DIR="$FIX" bash "$GUARD" 2>/dev/null)
+  case "$out" in
+    *'"permissionDecision": "deny"'*) got=deny ;;
+    "")                               got=allow ;;
+    *)                                got="?? $out" ;;
+  esac
+  if [ "$got" = "$want" ]; then
+    pass=$((pass+1)); printf '  ok   %-34s %s\n' "$rel" "$want"
+  else
+    fail=$((fail+1)); printf '  FAIL %-34s want=%s got=%s\n' "$rel" "$want" "$got"
+  fi
+}
+
+echo "== $GUARD =="
+check allow src/utils.ts                  # 옆에 테스트 있음
+check deny  src/foo.ts                    # 테스트 없음
+check deny  src/latest.ts                 # 'latest' 를 테스트 파일로 오인하면 안 됨
+check allow src/central.ts                # 루트 tests/ 에 테스트 있음
+check deny  packages/web/src/shared.ts    # 이웃 패키지의 동명 테스트는 인정 안 함
+check allow packages/api/src/shared.ts    # 자기 패키지에 테스트 있음
+check allow packages/web/src/central2.ts  # 루트 tests/ 중앙 배치는 인정
+check allow src/utils.test.ts             # 테스트 파일 자체는 통과
+check allow src/mod.py                    # tests/test_mod.py
+check deny  src/nomod.py                  # 파이썬 테스트 없음
+check allow "$OUT/scripts/ext.py"         # 레포 밖 파일: 옆의 test_ext.py 를 인정
+check deny  "$OUT/scripts/bare.py"        # 레포 밖 파일도 테스트 없으면 차단
+
+echo "  --- pass=$pass fail=$fail"
+[ "$fail" -eq 0 ]

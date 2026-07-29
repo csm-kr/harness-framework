@@ -5,8 +5,12 @@
 # Based on:
 # https://github.com/jha0313/YOUTUBE/blob/main/harness_demo/scripts/hooks/tdd-guard.sh
 #
-# The source script checks .tool_input.file_path. This version also supports
-# Codex apply_patch input, where changed paths are carried in .tool_input.command.
+# 병합 개선판:
+# - Claude Code(Edit/Write)의 file_path + Codex(apply_patch)의 command 패치 파싱 모두 지원
+# - 대상 언어: ts/tsx/js/jsx/mjs + Python(.py)
+# - 테스트 탐색: 위치 하드코딩 대신 find (이름/케밥케이스 매칭) — 어떤 레포 구조든 동작
+#   범위는 파일이 속한 패키지 루트 + 레포 루트 tests/ 로 한정 (모노레포 동명 테스트 오탐 방지)
+# - 테스트 파일 skip 패턴을 정확한 형태로 제한 (latest.ts 같은 오탐 방지)
 
 set -u
 
@@ -22,7 +26,7 @@ PYBIN=python3
 "$PYBIN" -c '' >/dev/null 2>&1 || PYBIN=python
 export PYTHONIOENCODING=utf-8  # ensure the (Korean) deny reason is emitted as UTF-8
 
-PROJECT_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+PROJECT_ROOT="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 
 deny() {
   local reason="$1"
@@ -84,68 +88,92 @@ if [ -z "$PATHS" ]; then
   exit 0
 fi
 
-has_test_for() {
-  local file_path="$1"
-  local dir_name base_name parent_dir ext
-
-  dir_name=$(dirname "$file_path")
-  base_name=$(basename "$file_path" | sed -E 's/\.(ts|tsx|js|jsx)$//')
-  parent_dir=$(dirname "$dir_name")
-
-  for ext in ts tsx js jsx; do
-    [ -f "${dir_name}/${base_name}.test.${ext}" ] && return 0
-    [ -f "${dir_name}/${base_name}.spec.${ext}" ] && return 0
-    [ -f "${dir_name}/__tests__/${base_name}.test.${ext}" ] && return 0
-    [ -f "${dir_name}/__tests__/${base_name}.spec.${ext}" ] && return 0
-    [ -f "${parent_dir}/__tests__/${base_name}.test.${ext}" ] && return 0
-    [ -f "${parent_dir}/__tests__/${base_name}.spec.${ext}" ] && return 0
-    [ -f "${PROJECT_ROOT}/src/__tests__/${base_name}.test.${ext}" ] && return 0
-    [ -f "${PROJECT_ROOT}/src/__tests__/${base_name}.spec.${ext}" ] && return 0
+# 편집 파일에서 위로 올라가며 가장 가까운 패키지 매니페스트를 찾는다.
+# 모노레포에서 이웃 패키지의 동명 테스트를 자기 테스트로 오인하지 않게 탐색 범위를 좁힌다.
+package_root_for() {
+  local dir
+  dir=$(dirname "$1")
+  while [ -n "$dir" ] && [ "$dir" != "/" ] && [ "$dir" != "." ]; do
+    if [ -f "$dir/package.json" ] || [ -f "$dir/pyproject.toml" ] \
+       || [ -f "$dir/Cargo.toml" ] || [ -f "$dir/go.mod" ]; then
+      printf '%s' "$dir"
+      return
+    fi
+    [ "$dir" = "$PROJECT_ROOT" ] && break
+    dir=$(dirname "$dir")
   done
+  # 매니페스트를 못 찾은 경우: 레포 안이면 레포 루트, 레포 밖(플러그인·외부 경로)이면
+  # 그 파일의 디렉터리 — PROJECT_ROOT 로 되돌리면 옆에 둔 테스트를 못 본다.
+  case "$1" in
+    "$PROJECT_ROOT"/*) printf '%s' "$PROJECT_ROOT" ;;
+    *)                 printf '%s' "$(dirname "$1")" ;;
+  esac
+}
 
-  # 이 레포는 컴포넌트 테스트를 src 옆이 아니라 tests/ 아래(tests/component, tests/a11y,
-  # tests/unit …)에 kebab-case 파일로 둔다(예: MomentDateDialog → moment-date-dialog.test.tsx).
-  # 중앙집중 테스트도 base 또는 kebab 이름으로 인정한다(TDD 강제 유지, 중복 0).
-  local file_root kebab
-  file_root=$(git -C "$dir_name" rev-parse --show-toplevel 2>/dev/null || echo "$PROJECT_ROOT")
+has_test_for() {
+  local file_path="$1" base_name kebab pkg_root
+  base_name=$(basename "$file_path")
+  base_name="${base_name%.*}"
+  # CamelCase → kebab-case (예: MomentDateDialog → moment-date-dialog)
   kebab=$(printf '%s' "$base_name" \
     | sed -E 's/([a-z0-9])([A-Z])/\1-\2/g; s/([A-Z]+)([A-Z][a-z])/\1-\2/g' \
     | tr '[:upper:]' '[:lower:]')
-  if [ -d "${file_root}/tests" ] && find "${file_root}/tests" -type f \
-       \( -name "${base_name}.test.*" -o -name "${base_name}.spec.*" \
-       -o -name "${kebab}.test.*" -o -name "${kebab}.spec.*" \) \
-       -print -quit 2>/dev/null | grep -q .; then
-    return 0
+
+  # 탐색 범위: 해당 패키지 + (하위 패키지일 때) 레포 루트의 중앙 tests/
+  pkg_root=$(package_root_for "$file_path")
+  local roots=("$pkg_root")
+  if [ "$pkg_root" != "$PROJECT_ROOT" ] && [ -d "$PROJECT_ROOT/tests" ]; then
+    roots+=("$PROJECT_ROOT/tests")
   fi
 
-  return 1
+  find "${roots[@]}" \
+    \( -name node_modules -o -name .git -o -name .next -o -name dist -o -name build \
+       -o -name .venv -o -name __pycache__ \) -prune \
+    -o -type f \
+    \( -name "${base_name}.test.*" -o -name "${base_name}.spec.*" \
+       -o -name "test_${base_name}.*" -o -name "${base_name}_test.*" \
+       -o -name "${kebab}.test.*" -o -name "${kebab}.spec.*" \) \
+    -print -quit 2>/dev/null | grep -q .
 }
 
 while IFS=$'\t' read -r action file_path; do
   [ -z "$file_path" ] && continue
   [ "$action" = "delete" ] && continue
 
+  base=$(basename "$file_path")
+
+  # 테스트 파일 자체는 허용 — 정확한 패턴만 매칭 (latest.ts, contest.tsx 오탐 방지)
+  case "$base" in
+    *.test.*|*.spec.*|test_*|*_test.*|conftest.py) continue ;;
+  esac
   case "$file_path" in
-    *test*|*spec*|*.test.*|*.spec.*|*__tests__*) continue ;;
+    */__tests__/*|*/tests/*|*/test/*) continue ;;
   esac
 
+  # 설정/문서/스타일 등 비구현 파일 허용
   case "$file_path" in
     *.json|*.css|*.scss|*.md|*.yml|*.yaml|*.env*|*.config.*|*tailwind*|*postcss*|*next.config*|*tsconfig*) continue ;;
   esac
 
   case "$file_path" in
-    */types/*|*/types.ts|*/types.d.ts) continue ;;
+    */types/*|*/types.ts|*.d.ts) continue ;;
   esac
 
+  # Next.js 특수 파일 — 테스트 없이 두는 게 관례
   case "$file_path" in
     */layout.tsx|*/layout.ts|*/page.tsx|*/page.ts|*/loading.tsx|*/error.tsx|*/not-found.tsx|*/globals.css) continue ;;
   esac
 
+  # Python 관례상 테스트 없이 두는 파일
+  case "$base" in
+    __init__.py|setup.py) continue ;;
+  esac
+
   case "$file_path" in
-    *.ts|*.tsx|*.js|*.jsx)
+    *.ts|*.tsx|*.js|*.jsx|*.mjs|*.py)
       if ! has_test_for "$file_path"; then
-        base_name=$(basename "$file_path" | sed -E 's/\.(ts|tsx|js|jsx)$//')
-        deny "TDD GUARD: '${base_name}'에 대한 테스트 파일이 존재하지 않습니다. 구현 코드를 작성하기 전에 테스트를 먼저 작성하세요. (테스트 파일 예: ${base_name}.test.ts)"
+        base_name="${base%.*}"
+        deny "TDD GUARD: '${base_name}'에 대한 테스트 파일이 존재하지 않습니다. 구현 코드를 작성하기 전에 테스트를 먼저 작성하세요. (예: ${base_name}.test.ts 또는 test_${base_name}.py)"
         exit 0
       fi
       ;;
