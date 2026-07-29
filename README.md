@@ -233,6 +233,26 @@ bash scripts/update-vendored.sh                             # 흡수한 서드�
 > 플러그인을 고친 뒤에는 **반드시 `claude plugin list` 로 `✔ enabled` 를 확인한다.**
 > manifest 오류는 조용히 플러그인 전체를 로드에서 제외한다.
 
+## 출처
+
+이 프레임워크의 워크플로우는 **[jha0313/harness_framework](https://github.com/jha0313/harness_framework)**
+(`.claude/commands/harness.md`, 151줄 · A 탐색 → E 실행)에서 출발했다. 여기서 확장한 것:
+
+| 추가 | 내용 |
+|---|---|
+| **A. 골격 확인** | 플러그인화하면서 파일 복사가 분리됐다 → `/harness:init` 연결 |
+| **C. 논의 강화** | `/harness:grilling`(한 번에 하나씩) · 필요한 선택 정본 결정 · 가드 교체안 합의 |
+| **검증 도구 우선** | 기능 step 앞에 headless 검증 도구를 먼저 세운다 (프로젝트 유형별 표) |
+| **가드 3계층** | TDD 가드 · 위험 명령 차단 · `.env` — 각각 고치는 위치가 다르다 |
+| **정본 최소화** | 기본 6 + 선택 12 (`docs-catalog/`). step 당 주입량 24.6KB → 6.5KB |
+| **G. 마무리 점검** | `/harness:review` 7항목 — 누적 diff 를 정본과 대조 |
+
+TDD 가드는 [jha0313/YOUTUBE](https://github.com/jha0313/YOUTUBE) `harness_demo/scripts/hooks/tdd-guard.sh`
+에서 출발해 Python 지원·모노레포 탐색 범위·오탐 제거를 더하고 Node 로 이식했다.
+
+> 두 upstream 레포 모두 **LICENSE 파일이 없다.** 이 레포를 공개 배포하기 전에 원작자와
+> 라이선스를 정리해야 한다. `skills/grilling` 도 출처를 찾지 못했다 — 아는 원본이 있으면 표기한다.
+
 ## 라이선스
 
 - ponytail — MIT, [hooks/ponytail-LICENSE](./hooks/ponytail-LICENSE)

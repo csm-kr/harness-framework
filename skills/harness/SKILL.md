@@ -5,6 +5,9 @@ description: Harness 스펙 주도 개발 워크플로우(A 골격확인 → B �
 
 이 프로젝트는 Harness 프레임워크를 사용한다. 아래 워크플로우에 따라 작업을 진행하라.
 
+> 원본: [jha0313/harness_framework](https://github.com/jha0313/harness_framework) `.claude/commands/harness.md`.
+> 여기에 A(골격 확인)·G(마무리 점검)·검증 도구 우선·가드 3계층·정본 최소화·grilling 을 더했다.
+
 ---
 
 ## 워크플로우
