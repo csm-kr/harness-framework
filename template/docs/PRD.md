@@ -1,7 +1,5 @@
 # PRD: {프로젝트명}
 
-> **Refs**: [USER_JOURNEY](./USER_JOURNEY.md) · [USER_FLOW](./USER_FLOW.md) · [DESIGN_GUIDE](./DESIGN_GUIDE.md) · [ADR](./ADR.md)
-
 ## 제품 정의
 {이 제품이 무엇인지 한 문장으로}
 

@@ -1,7 +1,5 @@
 # 불변 규칙 (RULES)
 
-> **Refs**: [ISSUES](./ISSUES.md) · [ADR](./ADR.md) · [ARCHITECTURE](./ARCHITECTURE.md) · [SECURITY](./SECURITY.md)
-
 절대 어기면 안 되는 규칙. 모든 step·리뷰는 이 규칙을 기준으로 검증한다. CLAUDE.md의 CRITICAL 규칙과 함께 최우선으로 적용된다.
 
 규칙은 두 경로로 추가된다: (1) 설계 시 합의된 불변 조건, (2) [ISSUES](./ISSUES.md)에서 **3회 이상 반복된 이슈가 승격된 것**. 후자는 출처 이슈 번호를 함께 적는다.

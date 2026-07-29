@@ -1,7 +1,5 @@
 # 아키텍처
 
-> **Refs**: [ADR](./ADR.md) · [DB](./DB.md) · [API](./API.md) · [STATE](./STATE.md) · [RULES](./RULES.md)
-
 ## 디렉토리 구조
 ```
 src/

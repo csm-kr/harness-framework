@@ -2,32 +2,28 @@
 
 > {한 줄 제품 설명 (예: 로그인한 팀원이 함께 쓰는 프라이빗 워크스페이스 — web 풀스택)}
 
-## 📚 LLM Wiki — 이 CLAUDE.md 는 얇은 라우터다
+## 📄 문서 규칙 — 이 CLAUDE.md 는 얇은 라우터다
 
-`docs/` 가 **정본(source of truth)**인 라이브 위키다([패턴](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)). 세부 규칙·근거는 docs에 있고, 여기엔 **non-negotiable 요약 + 라우팅**만 둔다. 3계층: **원천**(요구사항 원문·외부 자료, 불변) · **위키**(`docs/`, LLM이 소유·Refs로 교차연결) · **스키마**(이 파일).
+`docs/` 가 **정본(source of truth)**이다. 세부 규칙·근거는 docs 에 있고, 여기엔 **non-negotiable 요약 + 라우팅**만 둔다.
+`scripts/execute.py` 가 `CLAUDE.md` 와 `docs/*.md` **전부**를 매 step 프롬프트에 주입한다 — 정본을 찾아다닐 필요가 없다.
 
-1. **Read order** — ① CLAUDE.md → ② [docs/INDEX.md](./docs/INDEX.md)(인덱스) → ③ `phases/index.json`(현재 진행 step) → ④ 관련 정본(아래 라우팅) → ⑤ 필요 시 세부 문서 → ⑥ 변경 시 해당 정본 + [docs/LOG.md](./docs/LOG.md) 갱신.
-2. **불변 규칙 우선** — 모든 작업은 [docs/RULES.md](./docs/RULES.md)와 이 파일의 CRITICAL을 최우선으로 지킨다.
-3. **유지보수 루프 (ingest → query → lint)** — 결정/변경이 생기면 ⓐ 관련 정본을 갱신하고 ⓑ 문서 상단 `> **Refs**:` 교차링크를 보강하고 ⓒ [docs/LOG.md](./docs/LOG.md)에 한 줄 append. 주기적으로 모순·낡은 내용·끊긴 Refs(고아)·누락 교차링크를 lint 한다.
-4. **Doc-update 라우팅** — 무엇을 바꾸면 어느 정본을 갱신하는가:
+1. **불변 규칙 우선** — 모든 작업은 [docs/RULES.md](./docs/RULES.md)와 이 파일의 CRITICAL 을 최우선으로 지킨다.
+2. **코드를 고쳤으면 문서도 고친다** — 무엇을 바꾸면 어느 정본을 갱신하는가.
+   갱신을 빼먹으면 다음 step 이 낡은 정본을 주입받아 어긋난 코드를 만든다:
 
    | 변경 종류 | 갱신할 정본 |
    |---|---|
+   | 제품/요구사항 | `docs/PRD.md` · `USER_FLOW.md` |
    | 아키텍처/구조 | `docs/ARCHITECTURE.md` |
-   | API/엔드포인트 | `docs/API.md` |
-   | DB/스키마 | `docs/DB.md` (+ 마이그레이션) |
-   | 코딩 규칙 | `docs/CODING_CONVENTION.md` |
-   | 환경/시크릿 | `docs/ENV.md` |
-   | 보안/인증/권한 | `docs/SECURITY.md` |
-   | 디자인/토큰/화면 | `docs/DESIGN_GUIDE.md` · `SCREENS.md` · `SCREEN_FLOW.md` |
-   | 제품/요구사항 | `docs/PRD.md` · `USER_JOURNEY.md` · `USER_FLOW.md` |
    | 주요 결정 | `docs/ADR.md` (append) |
-   | 개발 중 이슈 | `docs/ISSUES.md` (3회 반복 → RULES 승격) |
    | 불변 규칙 | `docs/RULES.md` |
-   | 상태 모델 | `docs/STATE.md` |
+   | 개발 중 이슈 | `docs/ISSUES.md` (3회 반복 → RULES 승격) |
 
-5. **Ref 규칙** — 각 문서는 상단에 `> **Refs**: [문서](상대경로) · …` 한 줄로 관련 정본을 가리킨다. Refs가 끊기면 lint에서 고아로 잡는다.
-6. **Completion summary** — 작업 끝에: 바꾼 것 · 읽은 문서 · 갱신한 문서 · 돌린 검증 · 남은 위험 · LOG append 여부.
+   **정본은 기본 6개로 시작한다.** 이 프로젝트에 필요한 것만 플러그인의 `docs-catalog/` 에서 꺼내 쓰고,
+   꺼낼 때 위 표에 한 줄 추가한다. 이유: 전부 주입되므로 **안 쓰는 정본은 매 step 토큰을 먹고,
+   안 채운 `{placeholder}` 가 실제 스펙으로 오독된다.** 변경 이력은 `git log` 가 담당한다.
+
+3. **Completion summary** — 작업 끝에: 바꾼 것 · 읽은 문서 · 갱신한 문서 · 돌린 검증 · 남은 위험.
 
 > 이 파일의 아래 카테고리(기술 스택·아키텍처 규칙·개발 프로세스)는 `/harness:harness` **C. 논의 후, D. Step 설계 전에** 합의 내용으로 채워 완성한다.
 

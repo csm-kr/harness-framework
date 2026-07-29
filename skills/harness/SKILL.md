@@ -9,52 +9,64 @@ description: Harness 스펙 주도 개발 워크플로우(A 설치 → B 준비 
 
 ## 워크플로우
 
-> **필수 스킬**: 아래 각 단계에 명시된 gstack / superpowers 스킬을 **반드시 사용한다**.
+> 필요한 스킬은 **`harness` 플러그인 하나에 전부 들어 있다.** gstack·superpowers 는 선택이며,
+> 없다고 멈추지 마라 — 없으면 그 단계를 직접 수행한다.
 
-### A. 스킬/플러그인 설치
+### A. 골격 확인
 
-작업 전 필요한 플러그인/스킬을 설치한다. 이미 설치되어 있으면 건너뛴다.
+`docs/` · `CLAUDE.md` · `scripts/execute.py` 가 이 프로젝트에 있는지 먼저 본다.
 
-- gstack: `git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git ~/.claude/skills/gstack && cd ~/.claude/skills/gstack && ./setup`
-- superpowers: `/plugin install superpowers@claude-plugins-official` (또는 `/plugin marketplace add obra/superpowers-marketplace` 후 `/plugin install superpowers@superpowers-marketplace`)
-- 이후 단계에서 사용하는 스킬(`/browse`, `/office-hours`, `brainstorming`, `writing-plans`, `subagent-driven-development`, `/design-review` 등)이 사용 가능한지 확인한다.
+```bash
+ls CLAUDE.md docs/ scripts/execute.py 2>&1
+```
+
+**없으면 `/harness:init` 을 먼저 실행한다.** 이유: 플러그인은 스킬과 훅만 주고 파일을 복사하지 않는다.
+골격 없이 B 로 넘어가면 읽을 정본도, 실행할 스크립트도 없어 워크플로우가 성립하지 않는다.
+
+**선택 플러그인** — 없어도 A~F 는 그대로 돈다. 사용자가 원하거나 아래 상황에 해당할 때만 설치를 제안한다.
+
+- gstack (`/design-review` — UI step 화면 검증):
+  `git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git ~/.claude/skills/gstack && cd ~/.claude/skills/gstack && ./setup`
+- superpowers (`brainstorming` — C 논의 대안 발산): `/plugin install superpowers@claude-plugins-official`
 
 ### B. 준비
 
-`docs/` 문서를 읽고 프로젝트의 기획·아키텍처·설계 의도를 파악한다. 문서는 `docs/` 한 디렉토리에 평탄하게 있으며 관점별로 묶인다:
+`docs/` 정본을 읽고 프로젝트의 기획·아키텍처·설계 의도를 파악한다.
 
-| 관점 | 문서 |
-|------|------|
-| 제품·사용자 | `docs/PRD.md` · `docs/USER_JOURNEY.md` · `docs/USER_FLOW.md` |
-| 아키텍처 결정·불변 규칙·상태·개발 이슈 | `docs/ADR.md` · `docs/RULES.md` · `docs/STATE.md` · `docs/ISSUES.md` |
-| 구현 | `docs/ARCHITECTURE.md` · `docs/CODING_CONVENTION.md` · `docs/DB.md` · `docs/API.md` · `docs/SEQUENCE_DIAGRAM.md` · `docs/ENV.md` |
-| 디자인 | `docs/DESIGN_GUIDE.md` · `docs/SCREENS.md` · `docs/SCREEN_FLOW.md` |
-| 보안 | `docs/SECURITY.md` |
+**기본 정본은 6개다** — `PRD` · `USER_FLOW` · `ARCHITECTURE` · `ADR` · `RULES` · `ISSUES`.
+그 외 12개(`DB` · `API` · `SECURITY` · `CODING_CONVENTION` · `ENV` · `SEQUENCE_DIAGRAM` · `STATE` ·
+`USER_JOURNEY` · `DESIGN_GUIDE` · `SCREENS` · `SCREEN_FLOW` · `LOG`)는 **선택**이고, 필요한 것만 C 논의에서 꺼낸다.
+목록과 판단 기준은 플러그인의 `docs-catalog/README.md` 에 있다
+(`find ~/.claude/plugins -path "*harness*/docs-catalog/README.md" | head -1`).
 
+`ls docs/` 로 **이 프로젝트에 실제로 있는 것만** 읽는다. 없는 문서를 읽으려 하지 마라.
 필요시 Explore 에이전트를 병렬로 사용한다.
 
 ### C. 논의
 
 구현을 위해 구체화하거나 기술적으로 결정해야 할 사항이 있으면 사용자에게 제시하고 논의한다.
 
-- 필수 스킬: gstack `/office-hours`(전문가 상담)와 superpowers `brainstorming`(대안 발산)을 사용해 논의를 구체화한다. 두 스킬이 설치된 플러그인에 없으면 A 단계에서 해당 스킬 추가 설치를 요청한다. 결정된 사항은 `docs/ADR.md`에 기록한다.
+- 결정된 사항은 `docs/ADR.md`에 기록한다. 설치돼 있으면 gstack `/office-hours`(전문가 상담)나 superpowers `brainstorming`(대안 발산)으로 논의를 구체화한다 — **없으면 그냥 논의한다. 설치를 강요하지 마라.**
+- **필요한 선택 정본 결정**: 이 프로젝트에 `DB`·`API`·`SECURITY`·`DESIGN_GUIDE` 등이 필요한지 판단해 사용자에게 제시하고, 합의된 것만 `docs-catalog/` 에서 `docs/` 로 꺼낸다. 꺼낸 문서는 `CLAUDE.md` §코드를 고쳤으면 문서도 고친다 표에 한 줄 추가하고, 상단 `> **Refs**:` 줄은 지운다. **채울 것만 꺼내라** — 안 채운 `{placeholder}` 는 매 step 주입되어 토큰을 먹고 실제 스펙으로 오독된다.
 - **검증 방식·가드 합의**: 프로젝트 유형(웹/모바일/게임/이미지 생성 등)에 따라 산출물을 어떻게 검증할지를 정하고, **어떤 검증 도구가 먼저 필요한지, 어떤 가드 훅(TDD 가드·위험 명령 차단·`.env` 접근 차단 등)을 켤지 사용자에게 알리고 합의한다**. 이 결정은 D 설계의 "검증 도구·훅 우선" 원칙으로 이어진다.
 - **CRITICAL — 프레임워크 기본 검증/가드는 web 종속이다. 이 프로젝트 성격(PRD·스택)에 맞게 전부 교체해야 한다**: 기본 제공물은 모두 웹/Node 전제로 짜여 있다. 이 논의에서 아래를 **무엇으로 바꿀지** 합의하고, **실제 교체는 D 설계의 첫 설정 step(가드 훅·도구 설정)에서 구현**한다.
   - **lint·build·test 커맨드** (`CLAUDE.md §명령어`) — 웹=`npm run lint/build/test`. 게임=엔진 빌드·구동, 이미지 생성=생성 결과 검증, 파이썬=`ruff`/`pytest` 등으로 교체. 이 커맨드는 각 step AC(execute.py 자가검증)의 객관적 공통 부분집합이다.
-  - **TDD 가드** (`.claude/hooks/tdd-guard.sh`) — **현재 `.ts/.tsx/.js/.jsx/.mjs/.py` 만 대상이다.** 그 밖의 구현 확장자(`.gd`·`.rs`·`.go` 등)를 쓰는 프로젝트면 확장자 목록과 테스트 이름 규칙을 바꾼다. 안 바꾸면 그 스택에선 TDD 가드가 무력해진다. 바꾼 뒤 `bash .claude/hooks/test_tdd_guard.sh` 로 allow/deny 가 의도대로인지 확인한다.
-  - **위험 명령 차단** (`.claude/settings.json` 의 `PreToolUse[Bash]` 정규식) — 기본은 `rm -rf`·`git push --force`·`DROP TABLE` 등. 이 프로젝트에서 파괴적인 명령(예: 엔진 `clean`, 데이터셋 삭제 스크립트)을 정규식에 가감한다.
+  - **TDD 가드** — 플러그인 훅이 소유하며 기본 대상은 `.ts/.tsx/.js/.jsx/.mjs/.py` 다. 그 밖의 구현 확장자(`.gd`·`.rs`·`.go` 등)를 쓰면 **프로젝트에 `.claude/hooks/tdd-guard.sh` 를 두면 플러그인 기본 가드 대신 그쪽이 실행된다**(플러그인 파일은 직접 못 고친다 — 업데이트 때 유실된다). 안 바꾸면 그 스택에선 TDD 가드가 무력해진다.
+  - **위험 명령 차단** — 플러그인 훅이 `rm -rf`·`git push --force`·`git reset --hard`·`DROP TABLE`·`db reset` 을 막는다. 이 프로젝트만의 파괴적 명령(예: 엔진 `clean`, 데이터셋 삭제 스크립트)은 프로젝트 `.claude/settings.json` 에 `PreToolUse[Bash]` 훅을 **추가**해 막는다(훅은 합쳐지므로 덮어쓸 필요가 없다).
   - **정성 체크리스트**(`/review` 14항목) — 이 프로젝트에 없는 렌즈(예: 화면 없는 CLI 는 스크린·디자인 항목)는 N/A 처리 규칙을 합의한다.
 - **CLAUDE.md 완성 (D 설계 전 선행)**: 논의에서 합의된 내용으로 `CLAUDE.md`의 해당 카테고리 placeholder를 이 개발에 맞게 채워 완성한다:
   - **기술 스택 · 아키텍처 CRITICAL 규칙 · 개발 프로세스** — 합의된 값으로 채운다.
   - **명령어** — 프로젝트 스택에 맞게 교체한다(웹=npm/playwright, 게임=엔진 빌드·구동, 이미지 생성=생성 결과 검증 등). 웹 전용 예시를 그대로 두지 마라.
-  - **플러그인 스킬** — 이 개발에서 실제로 쓸 gstack/superpowers 스킬만 추려 단계별 사용처를 적는다.
-  - LLM Wiki 스키마/라우팅 부분은 그대로 둔다. 이는 D. Step 설계가 확정된 규칙 위에서 이뤄지도록 하기 위함이다.
+  - **플러그인 스킬** — 이 개발에서 실제로 쓸 스킬만 남긴다. 안 쓸 선택 플러그인 줄은 지운다.
+  - §문서 규칙(불변 규칙 우선 · 갱신 표 · Completion summary)은 그대로 둔다. 갱신 표에는 C 논의에서 꺼내기로 한 선택 정본만 추가한다. 이유: D. Step 설계가 확정된 규칙 위에서 이뤄져야 한다.
 
 ### D. Step 설계
 
 사용자가 구현 계획 작성을 지시하면 여러 step으로 나뉜 초안을 작성해 피드백을 요청한다.
 
-- 필수 스킬: superpowers `writing-plans`로 step 초안을 구조화하고, 구현 단계에서는 `subagent-driven-development`로 step별 작업을 서브에이전트에 위임한다. 계획 자동화는 gstack `/autoplan`을 사용한다.
+step 초안의 구조·원칙·파일 형식은 아래 §설계 원칙과 E 단계 템플릿에 전부 있다. 그대로 따르면 된다.
+superpowers `writing-plans` 나 gstack `/autoplan` 이 설치돼 있으면 초안 작성에 써도 되지만 **필수가 아니다.**
+step 구현 위임은 F 단계의 `execute.py` 가 담당한다(각 step 을 독립 `claude -p` 세션으로 실행) — 별도 위임 스킬이 필요 없다.
 
 > **검증 도구 우선 (Verification tooling first)**: 각 phase의 기능 step에 앞서, 그 프로젝트 유형에 맞는 **검증/시뮬레이션 도구**가 먼저 존재해야 한다. phase의 첫 step(들)에서 이 도구를 만들고 실제로 동작하는지 확인한 뒤에 기능 step으로 진행한다. 검증 도구 없이 기능을 구현하지 마라. 이유: 비대화형(headless)으로 산출물을 검증할 수단이 없으면 AC가 형식적이 되고 execute.py가 통과 여부를 판단할 수 없다. 어떤 도구가 필요한지는 C. 논의에서 사용자에게 알리고 합의한 내용을 따른다.
 >
@@ -66,13 +78,19 @@ description: Harness 스펙 주도 개발 워크플로우(A 설치 → B 준비 
 > | 이미지 생성 | 생성 결과 검증 도구 — 기준 대비 비교·품질 체크 |
 > | 그 외 | 산출물을 headless로 검증할 수 있는 전용 도구 |
 
-**가드 훅·도구 설정 (논의 후, 첫 설정 step) — 여기서 web 종속 기본값을 이 프로젝트에 맞게 교체한다**: C 논의에서 합의한 검증 도구·가드 훅 교체안을 phase의 **첫 설정 step**에서 실제로 구현한다. `.claude/hooks/`와 `.claude/settings.json`을 합의안대로 고치고, 동작을 확인한 뒤 기능 step으로 넘어간다.
+**가드 훅·도구 설정 (논의 후, 첫 설정 step)**: C 논의에서 합의한 검증 도구·가드 교체안을 phase의 **첫 설정 step**에서 실제로 구현하고, 동작을 확인한 뒤 기능 step으로 넘어간다.
 
-> **CRITICAL: 아래 기본 제공물은 모두 web/Node 전제다. C 논의 합의대로 이 step에서 교체하지 않으면 비-web 프로젝트에선 가드가 무력해진다.** 무엇을 무엇으로 바꿀지는 C 논의 §검증 방식·가드 합의 참조.
+가드는 3계층이고 **고치는 위치가 각각 다르다**:
 
-- **TDD 가드** (`PreToolUse[Write|Edit]` → `.claude/hooks/tdd-guard.sh`): 대응 테스트 파일이 없으면 구현 코드 편집을 차단한다(deny). 대상 확장자는 `.ts/.tsx/.js/.jsx/.mjs/.py`, 인정하는 테스트 이름은 `{name}.test.*`·`{name}.spec.*`·`test_{name}.*`·`{name}_test.*`(+ CamelCase→kebab 변환), 탐색 범위는 **편집 파일이 속한 패키지 루트**(가장 가까운 `package.json`·`pyproject.toml`·`Cargo.toml`·`go.mod`) + 레포 루트 `tests/` 다. **다른 스택이면 확장자·이름 규칙을 반드시 교체하고** `bash .claude/hooks/test_tdd_guard.sh` 로 검증한다.
-- **위험 명령 차단** (`PreToolUse[Bash]`): `rm -rf`, `git push --force`, `git reset --hard`, `DROP TABLE`, `db reset` 매칭 시 `exit 2`로 실행을 막는다. 정규식은 이 프로젝트의 파괴적 명령에 맞게 가감한다.
-- **`.env` 접근 차단** (`permissions.deny`): `.env*`의 Read/Write/Edit 및 `cat/head/tail/less/more .env*` Bash를 거부한다. (스택 무관 — 대개 그대로 둔다.)
+| 가드 | 어디서 오나 | 이 프로젝트에 맞추려면 |
+|---|---|---|
+| **TDD 가드** (`PreToolUse[Write|Edit]`) | 플러그인 훅 | 프로젝트에 `.claude/hooks/tdd-guard.sh` 를 두면 **그쪽이 대신 실행된다**. 만든 뒤 `bash .claude/hooks/test_tdd_guard.sh` 로 allow/deny 검증 |
+| **위험 명령 차단** (`PreToolUse[Bash]`) | 플러그인 훅 | 프로젝트 `.claude/settings.json` 에 훅을 **추가**한다 (훅은 합쳐진다) |
+| **`.env` 접근 차단** (`permissions.deny`) | 프로젝트 `.claude/settings.json` | 대개 그대로 둔다 (스택 무관) |
+
+플러그인 기본 TDD 가드의 판정 규칙: 대상 확장자 `.ts/.tsx/.js/.jsx/.mjs/.py`, 인정하는 테스트 이름 `{name}.test.*`·`{name}.spec.*`·`test_{name}.*`·`{name}_test.*`(+ CamelCase→kebab 변환), 탐색 범위는 **편집 파일이 속한 패키지 루트**(가장 가까운 `package.json`·`pyproject.toml`·`Cargo.toml`·`go.mod`) + 레포 루트 `tests/`.
+
+> **CRITICAL: 다른 스택(`.gd`·`.rs`·`.go` 등)이면 이 step 에서 프로젝트 가드를 반드시 만들어라.** 안 만들면 그 스택에선 TDD 가드가 아무것도 막지 못한다.
 
 > step에서 이 가드를 우회하지 마라. 이유: TDD·안전 규칙은 `docs/RULES.md`의 불변 규칙이며, 훅이 막은 작업은 규칙 위반 신호다.
 
@@ -152,17 +170,12 @@ description: Harness 스펙 주도 개발 워크플로우(A 설치 → B 준비 
 
 ## 읽어야 할 파일
 
-먼저 아래 파일들을 읽고 프로젝트의 아키텍처와 설계 의도를 파악하라:
-
-- `/docs/PRD.md`
-- `/docs/ARCHITECTURE.md`
-- `/docs/ADR.md`
-- `/docs/RULES.md`
-- `/docs/CODING_CONVENTION.md`
-- `/docs/DESIGN_GUIDE.md` (UI 변경 시)
 - {이전 step에서 생성/수정된 파일 경로}
 
 이전 step에서 만들어진 코드를 꼼꼼히 읽고, 설계 의도를 이해한 뒤 작업하라.
+
+> `CLAUDE.md` 와 `docs/*.md` 는 execute.py 가 이 프롬프트에 **이미 전부 주입한다.** 다시 읽으라고 적지 마라.
+> 여기엔 주입되지 않는 것 — **이전 step 의 산출 코드 경로**만 적는다.
 
 ## 작업
 
@@ -194,10 +207,9 @@ npm run lint
 
 UI를 변경하는 step이면 아래 **디자인 리뷰 AC**도 통과해야 한다:
 
-- `docs/DESIGN_GUIDE.md`의 토큰(색상·타이포·간격)과 컴포넌트 규격을 따른다.
 - AI 슬롭 안티패턴을 사용하지 않는다: backdrop-filter blur(글래스모피즘), gradient-text, "Powered by AI" 배지, 네온 글로우 애니메이션, 보라/인디고 브랜드 색, 균일한 rounded-2xl, 배경 gradient orb.
-- `docs/SCREENS.md`의 카피·구성과 일치한다.
-- UI 변경 step은 gstack `/design-review` 스킬로 변경 화면을 반드시 검증한다.
+- `docs/DESIGN_GUIDE.md` · `docs/SCREENS.md` 가 **이 프로젝트에 있으면** 그 토큰·컴포넌트 규격·카피와 일치한다.
+- gstack 이 설치돼 있으면 `/design-review` 로 변경 화면을 검증한다.
 
 ## 검증 절차
 
@@ -208,14 +220,16 @@ UI를 변경하는 step이면 아래 **디자인 리뷰 AC**도 통과해야 한
    - AC가 추상적 서술이 아니라 실행 가능한 커맨드/체크리스트로 표현되어 있는가?
    - 보정이 필요하면 step 파일의 AC를 갱신한 뒤 진행한다.
 2. 위 AC 커맨드를 실행한다.
-3. 아키텍처 체크리스트를 확인한다:
-   - `docs/ARCHITECTURE.md` 디렉토리 구조를 따르는가?
-   - `docs/ADR.md` 결정과 기술 스택을 벗어나지 않았는가?
-   - `docs/CODING_CONVENTION.md` 규칙을 지켰는가?
-   - 권한/비밀을 다뤘다면 `docs/SECURITY.md`를 위반하지 않았는가?
-   - `docs/RULES.md` 불변 규칙과 CLAUDE.md CRITICAL 규칙을 위반하지 않았는가?
+3. 아키텍처 체크리스트를 확인한다. **주입된 정본에 있는 항목만 확인한다** — 없는 문서는 건너뛴다:
+   - `docs/RULES.md` 불변 규칙과 CLAUDE.md CRITICAL 규칙을 위반하지 않았는가? (항상)
+   - `docs/ARCHITECTURE.md` 디렉토리 구조를 따르는가? (항상)
+   - `docs/ADR.md` 결정과 기술 스택을 벗어나지 않았는가? (항상)
+   - `docs/CODING_CONVENTION.md` 규칙을 지켰는가? (있을 때)
+   - 권한/비밀을 다뤘다면 `docs/SECURITY.md`를 위반하지 않았는가? (있을 때)
    - (UI 변경 시) 위 디자인 리뷰 AC를 모두 통과하는가?
-4. 결과에 따라 `phases/{task-name}/index.json`의 해당 step을 업데이트한다:
+4. 코드를 고쳤으면 `CLAUDE.md` §코드를 고쳤으면 문서도 고친다 표에 따라 해당 정본을 갱신한다.
+   빼먹으면 다음 step 이 낡은 정본을 주입받는다.
+5. 결과에 따라 `phases/{task-name}/index.json`의 해당 step을 업데이트한다:
    - 성공 → `"status": "completed"`, `"summary": "산출물 한 줄 요약"`
    - 수정 3회 시도 후에도 실패 → `"status": "error"`, `"error_message": "구체적 에러 내용"`
    - 사용자 개입 필요 (API 키, 외부 인증, 수동 설정 등) → `"status": "blocked"`, `"blocked_reason": "구체적 사유"` 후 즉시 중단
