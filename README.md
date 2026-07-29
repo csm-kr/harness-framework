@@ -47,12 +47,13 @@ claude plugin details harness
 
 ---
 
-## 플러그인이 주는 것 (스킬 14 + 커맨드 1 + 훅 6)
+## 플러그인이 주는 것 (스킬 15 + 커맨드 1 + 훅 6)
 
 | 스킬 | 용도 |
 |---|---|
 | `/harness:init` | 골격 주입 — `template/` → 프로젝트 (프로젝트당 1회) |
 | `/harness:harness` | A~F 워크플로우 진행 |
+| `/harness:grilling` | 결정을 하나씩 캐묻는다 — C 논의의 기본 진행 방식 |
 | `/harness:review` | 누적 diff 를 정본과 대조하는 통합 리뷰 (4그룹·14항목) |
 | `/harness:ponytail` 외 5 | 과설계 억제 — `-review` `-audit` `-debt` `-gain` `-help` |
 | `/harness:claude-md-improver` · `/harness:revise-claude-md` | CLAUDE.md 감사·개선 |
@@ -79,7 +80,7 @@ claude plugin details harness
 |---|---|
 | **A. 골격 확인** | `docs/`·`CLAUDE.md`·`execute.py` 유무 확인 → 없으면 `/harness:init` |
 | **B. 준비** | 프로젝트에 **실제로 있는** 정본만 읽고 설계 의도 파악 |
-| **C. 논의** | 스택·검증 방식·가드를 합의, 필요한 선택 정본을 꺼내고, `CLAUDE.md` placeholder 완성 |
+| **C. 논의** | `/harness:grilling` 으로 **뭘 만드는지**부터 스택·검증·가드까지 하나씩 합의. 선택 정본을 꺼내고 `CLAUDE.md`·`PRD.md` 를 채운다 |
 | **D. Step 설계** | 검증 도구 우선 → step 초안, AC 는 PRD 에서 도출 |
 | **E. 파일 생성** | `phases/{task}/index.json` + `step{N}.md` |
 | **F. 실행** | `python3 scripts/execute.py {task}` |
@@ -133,7 +134,7 @@ execute.py 가 자동 처리하는 것: `feat-{task}` 브랜치 · 가드레일 
 ```
 harness-framework/
 ├── .claude-plugin/           # ① 플러그인 매니페스트 (plugin.json · marketplace.json)
-├── skills/                   # ① 스킬 14개
+├── skills/                   # ① 스킬 15개
 ├── hooks/                    # ① 훅 (전부 Node — mac·Ubuntu·Windows 공용)
 ├── commands/                 # ① /revise-claude-md
 │
