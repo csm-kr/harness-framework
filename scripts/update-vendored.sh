@@ -12,9 +12,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # --- ponytail (MIT) -----------------------------------------------------------
 RAW=https://raw.githubusercontent.com/DietrichGebert/ponytail/main
 
-for f in activate config instructions mode-tracker runtime subagent statusline.sh statusline.ps1; do
-  case "$f" in *.sh|*.ps1) n="ponytail-$f" ;; *) n="ponytail-$f.js" ;; esac
-  curl -fsSL "$RAW/hooks/$n" -o "$ROOT/hooks/$n"
+# statusline.{sh,ps1} 은 받지 않는다 — hooks.json 이 안 걸고, 런타임에 bash 를 남기지 않는다(Windows).
+for f in activate config instructions mode-tracker runtime subagent; do
+  curl -fsSL "$RAW/hooks/ponytail-$f.js" -o "$ROOT/hooks/ponytail-$f.js"
 done
 curl -fsSL "$RAW/LICENSE" -o "$ROOT/hooks/ponytail-LICENSE"
 
@@ -22,7 +22,6 @@ for s in ponytail ponytail-audit ponytail-debt ponytail-gain ponytail-help ponyt
   mkdir -p "$ROOT/skills/$s"
   curl -fsSL "$RAW/skills/$s/SKILL.md" -o "$ROOT/skills/$s/SKILL.md"
 done
-chmod +x "$ROOT/hooks/ponytail-statusline.sh"
 echo "ponytail 갱신 완료."
 
 # --- claude-md-management (Apache 2.0) ----------------------------------------
@@ -42,7 +41,8 @@ fi
 # --- team-ai-toolkit (본인 소유) ------------------------------------------------
 AX=/Users/sungmincho_mac/Desktop/ax-plugin/plugins/team-ai-toolkit/skills
 if [ -d "$AX" ]; then
-  for s in improve-token-efficiency ai-readiness-cartography ai-readiness-cartography-en; do
+  # -en 판은 받지 않는다 — 한국어판과 같은 루브릭이고 설명문이 매 세션 컨텍스트를 먹는다.
+  for s in improve-token-efficiency ai-readiness-cartography; do
     cp -R "$AX/$s" "$ROOT/skills/"
   done
   echo "team-ai-toolkit 스킬 갱신 완료"

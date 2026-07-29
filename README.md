@@ -47,7 +47,7 @@ claude plugin details harness
 
 ---
 
-## 플러그인이 주는 것 (스킬 14 + 훅 4)
+## 플러그인이 주는 것 (스킬 12 + 커맨드 1 + 훅 6)
 
 | 스킬 | 용도 |
 |---|---|
@@ -57,11 +57,11 @@ claude plugin details harness
 | `/harness:ponytail` 외 5 | 과설계 억제 — `-review` `-audit` `-debt` `-gain` `-help` |
 | `/harness:claude-md-improver` · `/harness:revise-claude-md` | CLAUDE.md 감사·개선 |
 | `/harness:improve-token-efficiency` | 세션 토큰/비용 효율 분석 대시보드 |
-| `/harness:ai-readiness-cartography` (+`-en`) | 레포 AI-readiness 감사 대시보드 |
+| `/harness:ai-readiness-cartography` | 레포 AI-readiness 감사 대시보드 |
 
-훅 4개: `SessionStart`·`SubagentStart`·`UserPromptSubmit`(ponytail 주입) + `PreToolUse`(TDD 가드·위험 명령 차단).
+훅 6개: `SessionStart` 2개(ponytail 주입 · 주간 점검 제안) · `SubagentStart` · `UserPromptSubmit`(ponytail) + `PreToolUse` 2개(TDD 가드 · 위험 명령 차단). **전부 Node 라 mac·Ubuntu·Windows 에서 동일하게 돈다.**
 
-세션당 상시 비용은 **~2,700 토큰**이다(`claude plugin details harness` 로 실측).
+세션당 상시 비용은 **~2,300 토큰**이다(`claude plugin details harness` 로 실측).
 
 ### 선택 설치 — 없어도 A~F 는 그대로 돈다
 
@@ -130,7 +130,7 @@ execute.py 가 자동 처리하는 것: `feat-{task}` 브랜치 · 가드레일 
 ```
 harness-framework/
 ├── .claude-plugin/           # ① 플러그인 매니페스트 (plugin.json · marketplace.json)
-├── skills/                   # ① 스킬 14개
+├── skills/                   # ① 스킬 12개
 ├── hooks/                    # ① 훅 (전부 Node — mac·Ubuntu·Windows 공용)
 ├── commands/                 # ① /revise-claude-md
 │
@@ -155,7 +155,9 @@ harness-framework/
 
 ```bash
 python3 -m pytest template/scripts/ hooks/ .claude/hooks/   # 파이썬 테스트
-bash hooks/test_tdd_guard.sh                                # TDD 가드 검증
+bash hooks/test_tdd_guard.sh                                # TDD 가드 15케이스
+bash hooks/test_danger-guard.sh                             # 위험 명령 차단 14케이스
+bash hooks/test_weekly-check.sh                             # 주간 점검 훅 12케이스
 claude plugin marketplace update harness-framework          # 플러그인 캐시 갱신
 claude plugin list                                          # ✔ enabled 확인
 bash scripts/update-vendored.sh                             # 흡수한 서드파티 스킬·훅 갱신
