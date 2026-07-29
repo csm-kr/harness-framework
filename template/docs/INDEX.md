@@ -1,6 +1,6 @@
 # 문서 인덱스 (LLM Wiki)
 
-> **이건 `docs/` 정본의 인덱스다.** 프레임워크 자체(워크플로우·실행·구조)에 대한 설명은 루트 [README.md](../README.md) 를 봐라.
+> **이건 `docs/` 정본의 인덱스다.** 프레임워크 자체(워크플로우·실행·구조)에 대한 설명은 <https://github.com/csm-kr/harness-framework> 를 봐라.
 
 이 디렉토리는 **LLM Wiki**(라이브 위키, Karpathy [패턴](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f))다. 역할별 정본 문서가 서로 **Refs**(상대 링크)로 교차 연결되고, 의미 있는 변경은 [LOG.md](./LOG.md)에 append 한다. 유지보수 루프(ingest→query→lint)와 doc-update 라우팅은 [CLAUDE.md](../CLAUDE.md) §LLM Wiki 참조.
 
@@ -45,17 +45,15 @@
 | [ISSUES](./ISSUES.md) | 개발 중 발생한 이슈·반복 문제(3회+ → RULES 승격) |
 | [RULES](./RULES.md) | 절대 어기면 안 되는 불변 규칙 |
 
-## 🔌 플러그인 (워크플로우 필수)
-하니스 자체가 플러그인이다(`harness@harness-framework`) — 설치·스킬 목록은 [README](../README.md) §Quick Start.
-`/harness:harness` 워크플로우(A 단계)는 추가로 아래 두 플러그인의 스킬을 사용한다.
+## 🔌 플러그인
+워크플로우에 필요한 것은 **`harness` 플러그인 하나로 전부 들어온다** — 스킬 목록은 [CLAUDE.md](../CLAUDE.md) §플러그인 스킬.
 
-### gstack — <https://github.com/garrytan/gstack>
-- 설치: `git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git ~/.claude/skills/gstack && cd ~/.claude/skills/gstack && ./setup`
-- 워크플로우에서 쓰는 스킬: `/browse`(웹 브라우징), `/office-hours`(전문가 상담·논의), `/autoplan`(계획), `/design-review`(UI 검증), `/plan-eng-review`·`/plan-ceo-review`·`/plan-design-review`. 전체 목록은 [CLAUDE.md](../CLAUDE.md) §gstack.
+아래 둘은 **선택**이다. 없어도 A~F 워크플로우는 그대로 돈다.
 
-### superpowers — <https://github.com/obra/superpowers>
-- 설치: `/plugin install superpowers@claude-plugins-official` (또는 `/plugin marketplace add obra/superpowers-marketplace` 후 `/plugin install superpowers@superpowers-marketplace`).
-- 워크플로우에서 쓰는 스킬: `brainstorming`(논의·대안 발산), `writing-plans`(step 설계), `subagent-driven-development`(step 구현 위임).
+- **gstack** (<https://github.com/garrytan/gstack>) — UI 프로젝트에서 `/design-review` 로 화면을 검증하고 싶을 때.
+  설치: `git clone --single-branch --depth 1 https://github.com/garrytan/gstack.git ~/.claude/skills/gstack && cd ~/.claude/skills/gstack && ./setup`
+- **superpowers** (<https://github.com/obra/superpowers>) — `brainstorming`(C 논의 발산)을 쓰고 싶을 때.
+  설치: `/plugin install superpowers@claude-plugins-official`
 
 ## 🧾 변경 로그
 의미 있는 변경은 [LOG.md](./LOG.md)에 append-only로 기록한다(수정·삭제 금지).

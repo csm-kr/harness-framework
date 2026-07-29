@@ -65,5 +65,23 @@ check deny  src/nomod.py                  # 파이썬 테스트 없음
 check allow "$OUT/scripts/ext.py"         # 레포 밖 파일: 옆의 test_ext.py 를 인정
 check deny  "$OUT/scripts/bare.py"        # 레포 밖 파일도 테스트 없으면 차단
 
+# --- 프로젝트 오버라이드 위임 -------------------------------------------------
+# 플러그인이 소유한 가드는 스택별로 못 고치므로, 프로젝트가 자기 것을 두면 그쪽에 넘긴다.
+mkdir -p "$FIX/.claude/hooks"
+
+# 무조건 deny 하는 가짜 가드 — 원래 allow 였을 파일이 deny 로 뒤집히면 위임된 것이다.
+cat > "$FIX/.claude/hooks/tdd-guard.sh" <<'STUB'
+#!/usr/bin/env bash
+cat >/dev/null
+printf '{"hookSpecificOutput":{"permissionDecision": "deny"}}'
+STUB
+chmod +x "$FIX/.claude/hooks/tdd-guard.sh"
+check deny src/utils.ts                   # 옆에 테스트가 있어도 프로젝트 가드가 막으면 deny
+
+# 프로젝트 가드가 이 가드의 사본이면 서로 exec 하며 무한 재귀할 수 있다.
+cp "$GUARD" "$FIX/.claude/hooks/tdd-guard.sh"
+check allow src/utils.ts                  # 재귀 없이 사본이 정상 판정
+check deny  src/foo.ts
+
 echo "  --- pass=$pass fail=$fail"
 [ "$fail" -eq 0 ]

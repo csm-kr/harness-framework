@@ -14,6 +14,14 @@
 
 set -u
 
+# 이 가드는 플러그인이 소유하므로 프로젝트가 직접 고칠 수 없다(고쳐도 업데이트 때 유실된다).
+# 스택별로 구현 확장자·테스트 배치가 다르니, 프로젝트가 자기 가드를 두면 그쪽에 넘긴다.
+# TDD_GUARD_DELEGATED: 프로젝트 가드가 이 파일의 사본일 때 서로 exec 하며 무한 재귀하는 것을 막는다.
+if [ -z "${TDD_GUARD_DELEGATED:-}" ] && [ -x "${CLAUDE_PROJECT_DIR:-}/.claude/hooks/tdd-guard.sh" ]; then
+  export TDD_GUARD_DELEGATED=1
+  exec "${CLAUDE_PROJECT_DIR}/.claude/hooks/tdd-guard.sh"
+fi
+
 INPUT=$(cat)
 
 if [ -z "$INPUT" ]; then
