@@ -18,3 +18,6 @@ prompts-logs/
 
 # loop check ack (diff-signature bound; not shared)
 .claude/.loop-ack
+
+# local plugin activation (개발용 dogfooding — 절대경로가 박히므로 공유하지 않는다)
+.claude/settings.local.json
