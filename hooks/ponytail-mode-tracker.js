@@ -18,7 +18,7 @@ function finish() {
     // LOCAL EDIT (harness): ponytail ships inside the "harness" plugin, so Claude
     // Code's qualified form is /harness:ponytail*. Upstream only anticipates its own
     // /ponytail:ponytail, so strip our prefix and let every match below work as-is.
-    // scripts/update-ponytail.sh overwrites this — restore from git after updating.
+    // scripts/update-vendored.sh overwrites this — restore from git after updating.
     const prompt = (data.prompt || '').trim().toLowerCase()
       .replace(/^([/@$])harness:/, '$1');
 

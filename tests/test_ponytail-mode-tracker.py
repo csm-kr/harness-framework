@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-HOOK = Path(__file__).parent / "ponytail-mode-tracker.js"
+HOOK = Path(__file__).parent.parent / "hooks" / "ponytail-mode-tracker.js"
 
 pytestmark = pytest.mark.skipif(
     shutil.which("node") is None, reason="node 가 없으면 훅을 실행할 수 없다"

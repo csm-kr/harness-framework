@@ -62,19 +62,24 @@ Resolution: env var > config file > `full`.
 
 ## Update
 
-<!-- LOCAL EDIT: upstream describes the /plugin flow. This harness vendors
-     ponytail into .claude/ instead, so updates are a re-fetch.
+<!-- LOCAL EDIT: upstream describes its own /plugin flow. Here ponytail is
+     vendored inside the `harness` plugin, so the user updates harness.
      scripts/update-vendored.sh overwrites this section — restore from git. -->
 
-ponytail is vendored into this repo (`.claude/hooks/ponytail-*`,
-`.claude/skills/ponytail*`), not installed as a plugin — `/plugin` does not
-manage it here. To pull upstream changes:
+ponytail ships vendored inside the **`harness`** plugin — there is no separate
+ponytail plugin to update. Pull changes by updating harness:
 
 ```bash
-bash scripts/update-vendored.sh   # re-fetches hooks + skills from upstream main
+claude plugin marketplace update harness-framework
+claude plugin list     # harness@harness-framework must be ✔ enabled
 ```
 
-Then restart the session and review `git diff` before committing.
+Then restart the session.
+
+> **Command prefix**: because these skills live in the `harness` plugin, Claude
+> Code resolves them as `/harness:ponytail`, `/harness:ponytail-review`, and so
+> on. The bare `/ponytail …` forms above still switch modes (the hook strips the
+> prefix), but invoking a *skill* needs the `/harness:` form.
 
 ## More
 

@@ -4,7 +4,7 @@
 
 set -u
 
-GUARD="${1:-$(dirname "$0")/tdd-guard.js}"
+GUARD="${1:-$(dirname "$0")/../hooks/tdd-guard.js}"
 FIX=$(mktemp -d)
 trap 'rm -rf "$FIX"' EXIT
 
@@ -24,6 +24,9 @@ echo '{}' > "$FIX/packages/api/package.json"
 : > "$FIX/packages/web/src/central2.ts"; : > "$FIX/tests/central2.test.ts"
 : > "$FIX/src/mod.py";     : > "$FIX/tests/test_mod.py"
 : > "$FIX/src/nomod.py"
+# 하이픈 구현체 ↔ 언더스코어 테스트. 파이썬 테스트 모듈은 하이픈을 못 쓰므로 이 조합이 표준이다.
+: > "$FIX/src/my-mod.js";  : > "$FIX/tests/test_my_mod.py"
+: > "$FIX/src/no_pair.js"
 
 # PROJECT_ROOT 바깥 파일 (플러그인/외부 레포 편집) — 탐색 루트는 그 파일의 디렉터리
 OUT=$(mktemp -d)
@@ -71,6 +74,8 @@ check allow packages/web/src/central2.ts  # 루트 tests/ 중앙 배치는 인�
 check allow src/utils.test.ts             # 테스트 파일 자체는 통과
 check allow src/mod.py                    # tests/test_mod.py
 check deny  src/nomod.py                  # 파이썬 테스트 없음
+check allow src/my-mod.js                 # test_my_mod.py — 하이픈↔언더스코어 정규화
+check deny  src/no_pair.js                # 정규화해도 짝이 없으면 차단
 check allow "$OUT/scripts/ext.py"         # 레포 밖 파일: 옆의 test_ext.py 를 인정
 check deny  "$OUT/scripts/bare.py"        # 레포 밖 파일도 테스트 없으면 차단
 

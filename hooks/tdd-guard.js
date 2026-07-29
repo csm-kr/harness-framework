@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// TDD Guard Hook — PreToolUse[Write|Edit|apply_patch]
+// TDD Guard Hook — PreToolUse[Write|Edit] (hooks.json 의 matcher)
+// apply_patch(Codex) 패치 형식도 파싱하지만 이 플러그인의 matcher 는 Write|Edit 뿐이라
+// Claude Code 에서는 그 경로가 발화하지 않는다. 업스트림 호환용으로만 남겨둔다.
 // 대응 테스트 파일이 없으면 구현 코드 편집을 차단한다(deny).
 //
 // Node 로 쓴 이유: mac·Ubuntu·Windows 를 한 벌로 지원해야 한다. bash 판은 Windows 에서
@@ -141,8 +143,14 @@ function toKebab(s) {
 
 function hasTestFor(file) {
   const base = path.basename(file).replace(/\.[^.]*$/, '');
-  const kebab = toKebab(base);
-  const prefixes = new Set([base, kebab]);
+  // 구분자는 언어마다 다르다 — 파이썬 테스트 모듈명엔 하이픈을 못 쓰므로
+  // my-mod.js ↔ test_my_mod.py 조합이 표준이다. 양쪽 형태를 모두 인정한다.
+  const prefixes = new Set();
+  for (const n of [base, toKebab(base)]) {
+    prefixes.add(n);
+    prefixes.add(n.replace(/-/g, '_'));
+    prefixes.add(n.replace(/_/g, '-'));
+  }
 
   const matches = (name) => {
     for (const p of prefixes) {
