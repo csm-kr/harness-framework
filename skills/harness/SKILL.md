@@ -41,7 +41,7 @@ description: Harness 스펙 주도 개발 워크플로우(A 설치 → B 준비 
 - **검증 방식·가드 합의**: 프로젝트 유형(웹/모바일/게임/이미지 생성 등)에 따라 산출물을 어떻게 검증할지를 정하고, **어떤 검증 도구가 먼저 필요한지, 어떤 가드 훅(TDD 가드·위험 명령 차단·`.env` 접근 차단 등)을 켤지 사용자에게 알리고 합의한다**. 이 결정은 D 설계의 "검증 도구·훅 우선" 원칙으로 이어진다.
 - **CRITICAL — 프레임워크 기본 검증/가드는 web 종속이다. 이 프로젝트 성격(PRD·스택)에 맞게 전부 교체해야 한다**: 기본 제공물은 모두 웹/Node 전제로 짜여 있다. 이 논의에서 아래를 **무엇으로 바꿀지** 합의하고, **실제 교체는 D 설계의 첫 설정 step(가드 훅·도구 설정)에서 구현**한다.
   - **lint·build·test 커맨드** (`CLAUDE.md §명령어`) — 웹=`npm run lint/build/test`. 게임=엔진 빌드·구동, 이미지 생성=생성 결과 검증, 파이썬=`ruff`/`pytest` 등으로 교체. 이 커맨드는 각 step AC(execute.py 자가검증)의 객관적 공통 부분집합이다.
-  - **TDD 가드** (`.claude/hooks/tdd-guard.sh`) — **현재 `.ts/.tsx/.js/.jsx` 전용이고 테스트 탐지 경로도 web 배치(`__tests__/`, `tests/`)를 전제한다.** 이 프로젝트의 구현 파일 확장자(예: `.py`·`.gd`·`.rs`)와 테스트 배치 규칙에 맞게 탐지 로직을 바꾼다. 안 바꾸면 비-web 프로젝트에선 TDD 가드가 무력해진다.
+  - **TDD 가드** (`.claude/hooks/tdd-guard.sh`) — **현재 `.ts/.tsx/.js/.jsx/.mjs/.py` 만 대상이다.** 그 밖의 구현 확장자(`.gd`·`.rs`·`.go` 등)를 쓰는 프로젝트면 확장자 목록과 테스트 이름 규칙을 바꾼다. 안 바꾸면 그 스택에선 TDD 가드가 무력해진다. 바꾼 뒤 `bash .claude/hooks/test_tdd_guard.sh` 로 allow/deny 가 의도대로인지 확인한다.
   - **위험 명령 차단** (`.claude/settings.json` 의 `PreToolUse[Bash]` 정규식) — 기본은 `rm -rf`·`git push --force`·`DROP TABLE` 등. 이 프로젝트에서 파괴적인 명령(예: 엔진 `clean`, 데이터셋 삭제 스크립트)을 정규식에 가감한다.
   - **정성 체크리스트**(`/review` 14항목) — 이 프로젝트에 없는 렌즈(예: 화면 없는 CLI 는 스크린·디자인 항목)는 N/A 처리 규칙을 합의한다.
 - **CLAUDE.md 완성 (D 설계 전 선행)**: 논의에서 합의된 내용으로 `CLAUDE.md`의 해당 카테고리 placeholder를 이 개발에 맞게 채워 완성한다:
@@ -70,7 +70,7 @@ description: Harness 스펙 주도 개발 워크플로우(A 설치 → B 준비 
 
 > **CRITICAL: 아래 기본 제공물은 모두 web/Node 전제다. C 논의 합의대로 이 step에서 교체하지 않으면 비-web 프로젝트에선 가드가 무력해진다.** 무엇을 무엇으로 바꿀지는 C 논의 §검증 방식·가드 합의 참조.
 
-- **TDD 가드** (`PreToolUse[Write|Edit]` → `.claude/hooks/tdd-guard.sh`): 대응 테스트 파일이 없으면 구현 코드 편집을 차단한다(deny). **현재 `.ts/.tsx/.js/.jsx` 확장자 전용이고 테스트 탐지도 web 배치(`__tests__/`·`tests/`) 전제다.** 이 프로젝트의 구현 확장자(`.py`·`.gd`·`.rs` 등)와 테스트 배치 규칙에 맞게 탐지 로직을 **반드시** 교체한다.
+- **TDD 가드** (`PreToolUse[Write|Edit]` → `.claude/hooks/tdd-guard.sh`): 대응 테스트 파일이 없으면 구현 코드 편집을 차단한다(deny). 대상 확장자는 `.ts/.tsx/.js/.jsx/.mjs/.py`, 인정하는 테스트 이름은 `{name}.test.*`·`{name}.spec.*`·`test_{name}.*`·`{name}_test.*`(+ CamelCase→kebab 변환), 탐색 범위는 **편집 파일이 속한 패키지 루트**(가장 가까운 `package.json`·`pyproject.toml`·`Cargo.toml`·`go.mod`) + 레포 루트 `tests/` 다. **다른 스택이면 확장자·이름 규칙을 반드시 교체하고** `bash .claude/hooks/test_tdd_guard.sh` 로 검증한다.
 - **위험 명령 차단** (`PreToolUse[Bash]`): `rm -rf`, `git push --force`, `git reset --hard`, `DROP TABLE`, `db reset` 매칭 시 `exit 2`로 실행을 막는다. 정규식은 이 프로젝트의 파괴적 명령에 맞게 가감한다.
 - **`.env` 접근 차단** (`permissions.deny`): `.env*`의 Read/Write/Edit 및 `cat/head/tail/less/more .env*` Bash를 거부한다. (스택 무관 — 대개 그대로 둔다.)
 

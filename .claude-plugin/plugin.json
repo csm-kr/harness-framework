@@ -1,0 +1,13 @@
+{
+  "name": "harness",
+  "version": "0.1.0",
+  "description": "문서를 정본(source of truth)으로 삼아 기획→설계→구현을 phase·step 단위로 쪼개 비대화형으로 실행하는 스펙 주도 개발 하니스. 글로벌 CLAUDE.md 온보딩 포함.",
+  "author": {
+    "name": "csm-kr",
+    "url": "https://github.com/csm-kr"
+  },
+  "homepage": "https://github.com/csm-kr/harness-framework",
+  "repository": "https://github.com/csm-kr/harness-framework",
+  "keywords": ["spec-driven", "workflow", "tdd", "onboarding", "documentation"],
+  "hooks": "./hooks/hooks.json"
+}
