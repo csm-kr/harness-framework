@@ -19,7 +19,7 @@
 ## 스택
 
 - Python 3 (표준 라이브러리만) — `template/scripts/execute.py`
-- Bash — `hooks/tdd-guard.sh`
+- Node — 훅 전부 (`hooks/*.js`). mac·Ubuntu·Windows 를 한 벌로 지원하려면 bash 를 쓰면 안 된다
 - Node — vendored ponytail 훅 (`hooks/ponytail-*.js`)
 - 테스트: pytest + 셸 스크립트
 

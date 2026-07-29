@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # tdd-guard.sh 검증 — 실제 hook JSON 을 파이프해 allow/deny 를 확인한다.
-# 사용법: bash .claude/hooks/test_tdd_guard.sh [가드-스크립트-경로]
+# 사용법: bash hooks/test_tdd_guard.sh [가드-스크립트-경로]  (.sh / .js 모두 가능)
 
 set -u
 
-GUARD="${1:-$(dirname "$0")/tdd-guard.sh}"
+GUARD="${1:-$(dirname "$0")/tdd-guard.js}"
 FIX=$(mktemp -d)
 trap 'rm -rf "$FIX"' EXIT
 
@@ -34,15 +34,24 @@ mkdir -p "$OUT/scripts"
 
 pass=0; fail=0
 
+# 구현체 디스패치 — 같은 케이스를 bash 판·Node 판에 그대로 돌려 동작 동일성을 확인한다.
+run_guard() {
+  case "$GUARD" in
+    *.js) node "$GUARD" ;;
+    *)    bash "$GUARD" ;;
+  esac
+}
+GUARD_EXT="${GUARD##*.}"
+
 check() {
   local want="$1" rel="$2" out got path
   case "$rel" in /*) path="$rel" ;; *) path="$FIX/$rel" ;; esac
   out=$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s"}}' "$path" \
-        | CLAUDE_PROJECT_DIR="$FIX" bash "$GUARD" 2>/dev/null)
+        | CLAUDE_PROJECT_DIR="$FIX" run_guard 2>/dev/null)
   case "$out" in
-    *'"permissionDecision": "deny"'*) got=deny ;;
-    "")                               got=allow ;;
-    *)                                got="?? $out" ;;
+    *permissionDecision*deny*) got=deny ;;
+    "")                        got=allow ;;
+    *)                         got="?? $out" ;;
   esac
   if [ "$got" = "$want" ]; then
     pass=$((pass+1)); printf '  ok   %-34s %s\n' "$rel" "$want"
@@ -68,18 +77,26 @@ check deny  "$OUT/scripts/bare.py"        # 레포 밖 파일도 테스트 없�
 # --- 프로젝트 오버라이드 위임 -------------------------------------------------
 # 플러그인이 소유한 가드는 스택별로 못 고치므로, 프로젝트가 자기 것을 두면 그쪽에 넘긴다.
 mkdir -p "$FIX/.claude/hooks"
+OVERRIDE="$FIX/.claude/hooks/tdd-guard.$GUARD_EXT"
 
 # 무조건 deny 하는 가짜 가드 — 원래 allow 였을 파일이 deny 로 뒤집히면 위임된 것이다.
-cat > "$FIX/.claude/hooks/tdd-guard.sh" <<'STUB'
+if [ "$GUARD_EXT" = "js" ]; then
+  cat > "$OVERRIDE" <<'STUB'
+#!/usr/bin/env node
+process.stdout.write(JSON.stringify({hookSpecificOutput:{permissionDecision:"deny"}}));
+STUB
+else
+  cat > "$OVERRIDE" <<'STUB'
 #!/usr/bin/env bash
 cat >/dev/null
 printf '{"hookSpecificOutput":{"permissionDecision": "deny"}}'
 STUB
-chmod +x "$FIX/.claude/hooks/tdd-guard.sh"
+fi
+chmod +x "$OVERRIDE"
 check deny src/utils.ts                   # 옆에 테스트가 있어도 프로젝트 가드가 막으면 deny
 
 # 프로젝트 가드가 이 가드의 사본이면 서로 exec 하며 무한 재귀할 수 있다.
-cp "$GUARD" "$FIX/.claude/hooks/tdd-guard.sh"
+cp "$GUARD" "$OVERRIDE"
 check allow src/utils.ts                  # 재귀 없이 사본이 정상 판정
 check deny  src/foo.ts
 

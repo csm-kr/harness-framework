@@ -41,7 +41,7 @@
 - CRITICAL: 새 기능 구현 시 반드시 테스트를 먼저 작성하고, 테스트가 통과하는 구현을 작성할 것 (TDD)
 - 커밋 메시지는 conventional commits 형식을 따를 것 (feat:, fix:, docs:, refactor:)
 - 파괴적 명령(`rm -rf`·`git push --force`·`git reset --hard`·`DROP TABLE`·`db reset`)과 테스트 없는 구현 편집은 harness 플러그인의 `PreToolUse` 훅이 차단한다. `.env` 접근은 `.claude/settings.json` 의 `permissions.deny` 가 막는다.
-- TDD 가드를 이 스택에 맞게 바꾸려면 `.claude/hooks/tdd-guard.sh` 를 두면 된다 — 있으면 플러그인 기본 가드 대신 그쪽이 실행된다.
+- TDD 가드를 이 스택에 맞게 바꾸려면 `.claude/hooks/tdd-guard.js` 를 두면 된다 — 있으면 플러그인 기본 가드 대신 그쪽이 실행된다. (`.sh` 도 인식하지만 Windows 에선 안 돈다.)
 
 ## 명령어
 > 아래는 **웹/Node 스택 예시**다. 프로젝트 스택에 맞게 교체한다(게임=엔진 빌드·구동, 이미지 생성=생성 결과 검증 등). 화면/플로우가 있으면 E2E(`npx playwright test`)도 둔다.

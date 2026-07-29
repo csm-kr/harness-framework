@@ -51,7 +51,7 @@ ls CLAUDE.md docs/ scripts/execute.py 2>&1
 - **검증 방식·가드 합의**: 프로젝트 유형(웹/모바일/게임/이미지 생성 등)에 따라 산출물을 어떻게 검증할지를 정하고, **어떤 검증 도구가 먼저 필요한지, 어떤 가드 훅(TDD 가드·위험 명령 차단·`.env` 접근 차단 등)을 켤지 사용자에게 알리고 합의한다**. 이 결정은 D 설계의 "검증 도구·훅 우선" 원칙으로 이어진다.
 - **CRITICAL — 프레임워크 기본 검증/가드는 web 종속이다. 이 프로젝트 성격(PRD·스택)에 맞게 전부 교체해야 한다**: 기본 제공물은 모두 웹/Node 전제로 짜여 있다. 이 논의에서 아래를 **무엇으로 바꿀지** 합의하고, **실제 교체는 D 설계의 첫 설정 step(가드 훅·도구 설정)에서 구현**한다.
   - **lint·build·test 커맨드** (`CLAUDE.md §명령어`) — 웹=`npm run lint/build/test`. 게임=엔진 빌드·구동, 이미지 생성=생성 결과 검증, 파이썬=`ruff`/`pytest` 등으로 교체. 이 커맨드는 각 step AC(execute.py 자가검증)의 객관적 공통 부분집합이다.
-  - **TDD 가드** — 플러그인 훅이 소유하며 기본 대상은 `.ts/.tsx/.js/.jsx/.mjs/.py` 다. 그 밖의 구현 확장자(`.gd`·`.rs`·`.go` 등)를 쓰면 **프로젝트에 `.claude/hooks/tdd-guard.sh` 를 두면 플러그인 기본 가드 대신 그쪽이 실행된다**(플러그인 파일은 직접 못 고친다 — 업데이트 때 유실된다). 안 바꾸면 그 스택에선 TDD 가드가 무력해진다.
+  - **TDD 가드** — 플러그인 훅이 소유하며 기본 대상은 `.ts/.tsx/.js/.jsx/.mjs/.py` 다. 그 밖의 구현 확장자(`.gd`·`.rs`·`.go` 등)를 쓰면 **프로젝트에 `.claude/hooks/tdd-guard.js` 를 두면 플러그인 기본 가드 대신 그쪽이 실행된다**(플러그인 파일은 직접 못 고친다 — 업데이트 때 유실된다). 안 바꾸면 그 스택에선 TDD 가드가 무력해진다.
   - **위험 명령 차단** — 플러그인 훅이 `rm -rf`·`git push --force`·`git reset --hard`·`DROP TABLE`·`db reset` 을 막는다. 이 프로젝트만의 파괴적 명령(예: 엔진 `clean`, 데이터셋 삭제 스크립트)은 프로젝트 `.claude/settings.json` 에 `PreToolUse[Bash]` 훅을 **추가**해 막는다(훅은 합쳐지므로 덮어쓸 필요가 없다).
   - **정성 체크리스트**(`/review` 14항목) — 이 프로젝트에 없는 렌즈(예: 화면 없는 CLI 는 스크린·디자인 항목)는 N/A 처리 규칙을 합의한다.
 - **CLAUDE.md 완성 (D 설계 전 선행)**: 논의에서 합의된 내용으로 `CLAUDE.md`의 해당 카테고리 placeholder를 이 개발에 맞게 채워 완성한다:
@@ -84,7 +84,7 @@ step 구현 위임은 F 단계의 `execute.py` 가 담당한다(각 step 을 독
 
 | 가드 | 어디서 오나 | 이 프로젝트에 맞추려면 |
 |---|---|---|
-| **TDD 가드** (`PreToolUse[Write|Edit]`) | 플러그인 훅 | 프로젝트에 `.claude/hooks/tdd-guard.sh` 를 두면 **그쪽이 대신 실행된다**. 만든 뒤 `bash .claude/hooks/test_tdd_guard.sh` 로 allow/deny 검증 |
+| **TDD 가드** (`PreToolUse[Write|Edit]`) | 플러그인 훅 | 프로젝트에 `.claude/hooks/tdd-guard.js` 를 두면 **그쪽이 대신 실행된다**(`.sh` 도 되지만 Windows 에선 안 돈다). 만든 뒤 실제 편집으로 allow/deny 를 확인 |
 | **위험 명령 차단** (`PreToolUse[Bash]`) | 플러그인 훅 | 프로젝트 `.claude/settings.json` 에 훅을 **추가**한다 (훅은 합쳐진다) |
 | **`.env` 접근 차단** (`permissions.deny`) | 프로젝트 `.claude/settings.json` | 대개 그대로 둔다 (스택 무관) |
 

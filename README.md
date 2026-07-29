@@ -107,7 +107,7 @@ execute.py 가 자동 처리하는 것: `feat-{task}` 브랜치 · 가드레일 
 
 | 가드 | 어디서 오나 | 이 프로젝트에 맞추려면 |
 |---|---|---|
-| **TDD 가드** (`Write`\|`Edit`) | 플러그인 훅 | 프로젝트에 `.claude/hooks/tdd-guard.sh` 를 두면 **그쪽이 대신 실행된다** |
+| **TDD 가드** (`Write`\|`Edit`) | 플러그인 훅 | 프로젝트에 `.claude/hooks/tdd-guard.js` 를 두면 **그쪽이 대신 실행된다** (`.sh` 도 되지만 Windows 에선 안 돈다) |
 | **위험 명령 차단** (`Bash`) | 플러그인 훅 | 프로젝트 `settings.json` 에 훅을 **추가** (훅은 합쳐진다) |
 | **`.env` 접근 차단** | 프로젝트 `settings.json` 의 `permissions.deny` | 대개 그대로 (플러그인은 권한 설정을 주입할 수 없다) |
 
@@ -131,7 +131,7 @@ execute.py 가 자동 처리하는 것: `feat-{task}` 브랜치 · 가드레일 
 harness-framework/
 ├── .claude-plugin/           # ① 플러그인 매니페스트 (plugin.json · marketplace.json)
 ├── skills/                   # ① 스킬 14개
-├── hooks/                    # ① 훅 — hooks.json · tdd-guard.sh · ponytail-*.js
+├── hooks/                    # ① 훅 (전부 Node — mac·Ubuntu·Windows 공용)
 ├── commands/                 # ① /revise-claude-md
 │
 ├── template/                 # ② /harness:init 이 프로젝트로 복사하는 것 (전부)

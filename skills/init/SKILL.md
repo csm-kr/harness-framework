@@ -79,7 +79,8 @@ claude plugin list | grep -A3 harness              # ✔ enabled 인가
 ## 4. (선택) TDD 가드를 이 스택에 맞추기
 
 플러그인 기본 가드는 `.ts/.tsx/.js/.jsx/.mjs/.py` 를 처리한다.
-이 프로젝트가 다른 언어(`.go`·`.rs`·`.gd` 등)면 **`.claude/hooks/tdd-guard.sh` 를 두면 그쪽이 대신 실행된다.**
+이 프로젝트가 다른 언어(`.go`·`.rs`·`.gd` 등)면 **`.claude/hooks/tdd-guard.js` 를 두면 그쪽이 대신 실행된다.**
+`.sh` 도 인식하지만 Windows 에선 돌지 않으니, 팀에 Windows 사용자가 있으면 `.js` 로 써라.
 
 지금 만들 필요는 없다. `/harness:harness` **C 논의**에서 스택을 합의한 뒤 **D 첫 설정 step** 에서 만드는 게 맞다.
 여기서는 "그런 경로가 있다"는 것만 알린다.
