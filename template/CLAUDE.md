@@ -46,11 +46,13 @@
 ## 명령어
 > 아래는 **웹/Node 스택 예시**다. 프로젝트 스택에 맞게 교체한다(게임=엔진 빌드·구동, 이미지 생성=생성 결과 검증 등). 화면/플로우가 있으면 E2E(`npx playwright test`)도 둔다.
 
+```bash
 npm run dev          # 개발 서버
 npm run build        # 프로덕션 빌드
 npm run lint         # ESLint
 npm run test         # 단위/컴포넌트/통합 (Vitest + RTL)
 npx playwright test  # E2E (헤드리스) — 화면/플로우가 있을 때
+```
 
 ## 플러그인 스킬
 이 프로젝트는 **`harness` 플러그인 하나**로 필요한 스킬을 모두 받는다(이 프로젝트에서만 활성 — `.claude/settings.json` 참조).
@@ -59,9 +61,12 @@ npx playwright test  # E2E (헤드리스) — 화면/플로우가 있을 때
 |---|---|
 | `/harness:harness` | A~G 워크플로우 진행 |
 | `/harness:init` | 하니스 골격 주입 (최초 1회) |
+| `/harness:grilling` | 결정을 하나씩 캐묻는다 — C 논의의 기본 진행 방식 |
 | `/harness:review` | 누적 diff 를 정본과 대조하는 통합 리뷰 |
+| `/harness:design-taste-frontend` · `/harness:redesign-existing-projects` | UI step 의 디자인 AC (새 화면 · 기존 화면) |
 | `/harness:ponytail*` | 과설계 억제 (6개 — 본체·review·audit·debt·gain·help) |
 | `/harness:claude-md-improver` | CLAUDE.md 감사·개선 |
+| `/harness:revise-claude-md` | 세션에서 얻은 것을 CLAUDE.md 에 반영 (커맨드) |
 | `/harness:improve-token-efficiency` | 세션 토큰/비용 효율 분석 |
 | `/harness:ai-readiness-cartography` | 레포 AI-readiness 감사 대시보드 |
 

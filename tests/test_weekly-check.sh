@@ -4,7 +4,7 @@
 
 set -u
 
-HOOK="${1:-$(dirname "$0")/weekly-check.js}"
+HOOK="${1:-$(dirname "$0")/../hooks/weekly-check.js}"
 pass=0; fail=0
 
 # 새 프로젝트 디렉토리를 만들고, 인자가 있으면 그 일수만큼 과거로 타임스탬프를 심는다.

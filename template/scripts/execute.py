@@ -114,11 +114,13 @@ class StepExecutor:
 
         r = self._run_git("rev-parse", "--abbrev-ref", "HEAD")
         if r.returncode != 0:
-            print(f"  ERROR: git을 사용할 수 없거나 git repo가 아닙니다.")
-            print(f"  {r.stderr.strip()}")
-            sys.exit(1)
-
-        if r.stdout.strip() == branch:
+            # 커밋이 0개인 repo 는 HEAD 가 없어 여기서도 실패한다. git 부재와 구분한다 —
+            # 그 경우는 정상이고, 아래 checkout -b 가 첫 브랜치를 만든다.
+            if self._run_git("rev-parse", "--git-dir").returncode != 0:
+                print(f"  ERROR: git을 사용할 수 없거나 git repo가 아닙니다.")
+                print(f"  {r.stderr.strip()}")
+                sys.exit(1)
+        elif r.stdout.strip() == branch:
             return
 
         r = self._run_git("rev-parse", "--verify", branch)

@@ -60,6 +60,7 @@ ls CLAUDE.md docs/ scripts/execute.py 2>&1
   - **TDD 가드** — 플러그인 훅이 소유하며 기본 대상은 `.ts/.tsx/.js/.jsx/.mjs/.py` 다. 그 밖의 구현 확장자(`.gd`·`.rs`·`.go` 등)를 쓰면 **프로젝트에 `.claude/hooks/tdd-guard.js` 를 두면 플러그인 기본 가드 대신 그쪽이 실행된다**(플러그인 파일은 직접 못 고친다 — 업데이트 때 유실된다). 안 바꾸면 그 스택에선 TDD 가드가 무력해진다.
   - **위험 명령 차단** — 플러그인 훅이 `rm -rf`·`git push --force`·`git reset --hard`·`DROP TABLE`·`db reset` 을 막는다. 이 프로젝트만의 파괴적 명령(예: 엔진 `clean`, 데이터셋 삭제 스크립트)은 프로젝트 `.claude/settings.json` 에 `PreToolUse[Bash]` 훅을 **추가**해 막는다(훅은 합쳐지므로 덮어쓸 필요가 없다).
   - **phase 마무리 점검**(G 단계 `/harness:review` 7항목) — 6번 항목이 "이 프로젝트가 꺼내둔 선택 정본과의 정합" 이므로, 여기서 꺼내기로 한 정본이 곧 그 점검 범위가 된다.
+- **CRITICAL — 기본 정본도 web 전제 빈칸이다**: `docs/ARCHITECTURE.md` 의 디렉토리 구조와 `docs/RULES.md` 의 `{...}` 규칙(R1 경계·R5 데이터)은 **웹 예시가 들어간 placeholder** 다. 이 프로젝트의 구조·경계 규칙으로 바꾸고, 해당 없는 규칙은 줄째 지운다. 이유: 이 둘은 매 step 프롬프트에 주입되는 데다 G 단계 `/harness:review` 4·5번 항목의 판정 기준이다 — 안 바꾸면 게임·CLI·파이썬 프로젝트가 웹 규칙으로 검사받는다.
 - **CLAUDE.md 완성 (D 설계 전 선행)**: 논의에서 합의된 내용으로 `CLAUDE.md`의 해당 카테고리 placeholder를 이 개발에 맞게 채워 완성한다:
   - **기술 스택 · 아키텍처 CRITICAL 규칙 · 개발 프로세스** — 합의된 값으로 채운다.
   - **명령어** — 프로젝트 스택에 맞게 교체한다(웹=npm/playwright, 게임=엔진 빌드·구동, 이미지 생성=생성 결과 검증 등). 웹 전용 예시를 그대로 두지 마라.
@@ -94,7 +95,7 @@ step 구현 위임은 F 단계의 `execute.py` 가 담당한다(각 step 을 독
 | **위험 명령 차단** (`PreToolUse[Bash]`) | 플러그인 훅 | 프로젝트 `.claude/settings.json` 에 훅을 **추가**한다 (훅은 합쳐진다) |
 | **`.env` 접근 차단** (`permissions.deny`) | 프로젝트 `.claude/settings.json` | 대개 그대로 둔다 (스택 무관) |
 
-플러그인 기본 TDD 가드의 판정 규칙: 대상 확장자 `.ts/.tsx/.js/.jsx/.mjs/.py`, 인정하는 테스트 이름 `{name}.test.*`·`{name}.spec.*`·`test_{name}.*`·`{name}_test.*`(+ CamelCase→kebab 변환), 탐색 범위는 **편집 파일이 속한 패키지 루트**(가장 가까운 `package.json`·`pyproject.toml`·`Cargo.toml`·`go.mod`) + 레포 루트 `tests/`.
+플러그인 기본 TDD 가드의 판정 규칙: 대상 확장자 `.ts/.tsx/.js/.jsx/.mjs/.py`, 인정하는 테스트 이름 `{name}.test.*`·`{name}.spec.*`·`test_{name}.*`·`{name}_test.*`(+ CamelCase→kebab, 하이픈↔언더스코어 변환), 탐색 범위는 **편집 파일이 속한 패키지 루트**(가장 가까운 `package.json`·`pyproject.toml`·`Cargo.toml`·`go.mod`) + 레포 루트 `tests/`.
 
 > **CRITICAL: 다른 스택(`.gd`·`.rs`·`.go` 등)이면 이 step 에서 프로젝트 가드를 반드시 만들어라.** 안 만들면 그 스택에선 TDD 가드가 아무것도 막지 못한다.
 

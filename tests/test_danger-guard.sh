@@ -4,7 +4,7 @@
 
 set -u
 
-GUARD="${1:-$(dirname "$0")/danger-guard.js}"
+GUARD="${1:-$(dirname "$0")/../hooks/danger-guard.js}"
 pass=0; fail=0
 
 check() {

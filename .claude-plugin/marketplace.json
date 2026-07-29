@@ -10,7 +10,7 @@
     {
       "name": "harness",
       "source": "./",
-      "description": "스펙 주도 개발 하니스. `/harness:init` 으로 골격을 주입하고, `/harness:harness` 로 A~F 워크플로우를 진행하고, `/harness:review` 로 정본 대조 리뷰를 돌린다. ponytail·CLAUDE.md 감사·토큰 효율·AI-readiness 스킬 동봉.",
+      "description": "스펙 주도 개발 하니스. `/harness:init` 으로 골격을 주입하고, `/harness:harness` 로 A~G 워크플로우를 진행하고, `/harness:review` 로 정본 대조 리뷰를 돌린다. ponytail·CLAUDE.md 감사·토큰 효율·AI-readiness 스킬 동봉.",
       "author": {
         "name": "csm-kr"
       },

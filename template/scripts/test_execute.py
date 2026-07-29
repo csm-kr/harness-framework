@@ -369,13 +369,32 @@ class TestCheckoutBranch:
             executor._checkout_branch()
         assert exc_info.value.code == 1
 
+    def _mock_git_map(self, executor, handler):
+        """인자로 응답을 고르는 mock — 호출 순서에 의존하지 않는다."""
+        executor._run_git = lambda *args: handler(args)
+
     def test_no_git_exits(self, executor):
-        self._mock_git(executor, [
-            MagicMock(returncode=1, stdout="", stderr="not a git repo"),
-        ])
+        self._mock_git_map(
+            executor,
+            lambda args: MagicMock(returncode=1, stdout="", stderr="not a git repo"),
+        )
         with pytest.raises(SystemExit) as exc_info:
             executor._checkout_branch()
         assert exc_info.value.code == 1
+
+    def test_no_commits_yet_creates_branch(self, executor):
+        """커밋 0개인 repo 는 HEAD 가 없다 — git 부재로 오진단하고 죽으면 안 된다."""
+        def handler(args):
+            if args[:2] == ("rev-parse", "--abbrev-ref"):
+                return MagicMock(returncode=128, stdout="", stderr="ambiguous argument 'HEAD'")
+            if args[:2] == ("rev-parse", "--git-dir"):
+                return MagicMock(returncode=0, stdout=".git\n", stderr="")
+            if args[:2] == ("rev-parse", "--verify"):
+                return MagicMock(returncode=1, stdout="", stderr="")
+            return MagicMock(returncode=0, stdout="", stderr="")
+
+        self._mock_git_map(executor, handler)
+        executor._checkout_branch()  # SystemExit 이 나면 실패
 
 
 # ---------------------------------------------------------------------------
