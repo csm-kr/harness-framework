@@ -51,6 +51,7 @@ ls CLAUDE.md docs/ scripts/execute.py .claude/settings.json 2>&1
 
 `phases/` 는 만들지 않는다. 이유: 워크플로우 E 단계가 task 별로 생성한다.
 
+
 ### 2-1. 파일이 이미 있을 때
 
 1. `cp <대상> <대상>.bak` 으로 백업한다.
@@ -67,6 +68,21 @@ ls CLAUDE.md docs/ scripts/execute.py .claude/settings.json 2>&1
 
 이 파일이 필요한 이유: `.env` 차단은 `permissions.deny` 이고, 플러그인은 권한 설정을 주입할 수 없다.
 TDD 가드·위험 명령 차단은 플러그인 훅이 이미 걸고 있으므로 여기 다시 쓰지 않는다.
+
+### 2-3. `.gitignore` 에 훅 산출물 추가
+
+주간 점검 훅(`SessionStart`)이 `.claude/.harness-weekly` 에 마지막 안내 시각을 남긴다.
+머신·작업자별 상태라 공유하면 안 되는데, 안 걸어두면 **매번 untracked 로 뜬다.**
+
+프로젝트에 `.gitignore` 가 **있으면** 아래 두 줄이 없을 때만 append 한다:
+
+```
+.claude/.harness-weekly
+.claude/settings.local.json
+```
+
+**없으면 만들지 마라** — 프로젝트의 ignore 정책을 대신 정하는 셈이다. 대신 마무리 보고에서
+이 두 경로를 알리고 사용자가 판단하게 한다.
 
 ## 3. 검증
 
@@ -120,6 +136,8 @@ claude -p "$(cat <프롬프트 파일 경로>)" --permission-mode acceptEdits
 
 - 복사한 파일 / 유지한 파일 / 건너뛴 것과 그 이유
 - `.claude/settings.json` 에 추가한 `permissions.deny` 항목
+- `.gitignore` 에 추가한 줄. `.gitignore` 가 없어서 못 했으면 `.claude/.harness-weekly` 와
+  `.claude/settings.local.json` 두 경로를 알리고, 무시 목록에 넣을지는 사용자가 정하게 한다.
 - **`.bak` 를 남겼으면 경로를 나열하고, 내용 확인 후 지우라고 알린다.** 이유: `.gitignore` 에 안 걸려
   있으면 그대로 커밋된다 — 백업은 이 작업 한정이지 레포에 남길 것이 아니다.
 - 루틴을 만들었으면 ID·주기(한국 시간)·대상 레포·URL

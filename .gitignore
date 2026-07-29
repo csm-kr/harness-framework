@@ -19,5 +19,8 @@ prompts-logs/
 # loop check ack (diff-signature bound; not shared)
 .claude/.loop-ack
 
+# weekly-check 훅의 마지막 안내 시각 — 머신·작업자별 상태라 공유하지 않는다
+.claude/.harness-weekly
+
 # local plugin activation (개발용 dogfooding — 절대경로가 박히므로 공유하지 않는다)
 .claude/settings.local.json
