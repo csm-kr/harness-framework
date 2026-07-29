@@ -13,5 +13,11 @@ __pycache__/
 phases/**/phase*-output.json
 phases/**/step*-output.json
 
+# prompt log output (log_prompt.py) — 세션 프롬프트 원문이라 공개 레포에 올리지 않는다
+prompts-logs/
+
 # loop check ack (diff-signature bound; not shared)
 .claude/.loop-ack
+
+# local plugin activation (개발용 dogfooding — 절대경로가 박히므로 공유하지 않는다)
+.claude/settings.local.json

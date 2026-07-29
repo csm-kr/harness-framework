@@ -1,0 +1,27 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "harness-framework",
+  "description": "Harness — 스펙 주도 개발 하니스와 엔지니어링 규칙 온보딩",
+  "owner": {
+    "name": "csm-kr",
+    "url": "https://github.com/csm-kr"
+  },
+  "plugins": [
+    {
+      "name": "harness",
+      "source": "./",
+      "description": "스펙 주도 개발 하니스. `/harness:init` 으로 골격을 주입하고, `/harness:harness` 로 A~F 워크플로우를 진행하고, `/harness:review` 로 정본 대조 리뷰를 돌린다. ponytail·CLAUDE.md 감사·토큰 효율·AI-readiness 스킬 동봉.",
+      "author": {
+        "name": "csm-kr"
+      },
+      "category": "workflow",
+      "keywords": [
+        "spec-driven",
+        "workflow",
+        "tdd",
+        "onboarding",
+        "documentation"
+      ]
+    }
+  ]
+}
