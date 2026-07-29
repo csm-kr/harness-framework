@@ -8,7 +8,7 @@
 
 ## 🚀 Quick Start
 
-`🖥️` = 터미널 · `💬` = Claude 세션. **둘을 오간다** — 이유는 4번에 있다.
+`💬` = Claude 세션 · `🖥️` = 터미널. 4번만 둘 다 가능하고, 나머지는 표시된 곳에서 한다.
 
 ### 1. 설치 — 그 프로젝트에서만 🖥️
 
@@ -70,18 +70,28 @@ my-project/
         └── ...
 ```
 
-### 4. 실행 🖥️
+### 4. 실행 💬 또는 🖥️
 
 ```bash
 python3 scripts/execute.py 0-mvp          # 순차 실행 (자가 교정 포함)
 python3 scripts/execute.py 0-mvp --push   # 실행 후 push
 ```
 
-> **여기만 터미널인 이유** — `execute.py` 는 step 마다 `claude -p` 자식 세션을 띄우고
-> **step 당 최대 30분**을 기다린다. Claude 세션 안에서 돌리면 ① 도구 타임아웃(최대 10분)에 잘리고
-> ② 부모 세션이 몇 시간 idle 하며 대기하고 ③ Claude 안에서 Claude 를 띄우는 중첩이 된다.
-> 사용자 입력을 전혀 기다리지 않는 **완전 비대화형**이라 붙잡고 있을 이유가 없다.
-> (굳이 세션에서 돌리려면 백그라운드로 띄워야 한다.)
+**세션에서 돌려도 되고, 터미널에서 돌려도 된다.** `/harness:harness` 가 어느 쪽인지 묻는다.
+
+| | 세션에서 💬 | 터미널에서 🖥️ |
+|---|---|---|
+| 실행 | Claude 가 **백그라운드로** 띄운다 | 사용자가 직접 |
+| 완료 감지 | 자동 알림 → 바로 5번으로 | 사용자가 돌아와야 함 |
+| 진행 확인 | `phases/{task}/index.json` 의 step status | 터미널 스피너 |
+| 실패 진단 | Claude 가 `error_message` 를 읽고 바로 분석 | 사용자가 읽음 |
+| 세션 종료 | 같이 죽는다 | 계속 돈다 |
+
+> **세션에서 돌릴 땐 반드시 백그라운드다.** `execute.py` 는 step 마다 `claude -p` 자식 세션을
+> 띄우고 **step 당 최대 30분**을 기다린다 — foreground 는 도구 타임아웃(10분)에 잘린다.
+> 오래 걸리는 phase 거나 세션을 끄고 싶으면 터미널이 낫다.
+
+종료 코드로 결과가 갈린다: `0` 전부 완료 · `1` error step · `2` blocked step(API 키 등 사용자 개입 필요).
 
 `feat-0-mvp` 브랜치를 만들고, 매 step 프롬프트에 `CLAUDE.md` + `docs/*.md` 를 주입하고,
 실패하면 에러를 피드백해 3회까지 재시도하고, 코드(`feat`)와 메타데이터(`chore`)를 분리 커밋한다.
@@ -147,7 +157,7 @@ step 이 전부 통과해도 **합쳐진 결과가 PRD 와 어긋날 수 있다.
 | **C. 논의** | 💬 | `/harness:grilling` 으로 **뭘 만드는지**부터 스택·검증·가드까지 하나씩 합의. 선택 정본을 꺼내고 `CLAUDE.md`·`PRD.md` 를 채운다 |
 | **D. Step 설계** | 💬 | 검증 도구 우선 → step 초안, AC 는 PRD 에서 도출 |
 | **E. 파일 생성** | 💬 | `phases/{task}/index.json` + `step{N}.md` |
-| **F. 실행** | 🖥️ | `python3 scripts/execute.py {task}` — **터미널**. 세션에서 돌리면 도구 타임아웃에 잘린다 |
+| **F. 실행** | 💬🖥️ | `python3 scripts/execute.py {task}` — 세션(백그라운드) 또는 터미널. foreground 는 도구 타임아웃에 잘린다 |
 | **G. 마무리** | 💬 | 모든 step 완료 후 `/harness:review` — 누적 diff 점검 (건너뛰지 않는다) |
 
 F 단계의 `execute.py` 가 자동 처리하는 것: `feat-{task}` 브랜치 · 가드레일 주입(CLAUDE.md + docs) · 완료 step summary 누적 · 실패 시 3회 재시도 · 2단계 커밋(코드/메타데이터 분리) · 타임스탬프 기록.

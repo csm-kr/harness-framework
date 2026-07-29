@@ -252,17 +252,42 @@ UI를 변경하는 step이면 아래 **디자인 리뷰 AC**도 통과해야 한
 
 ### F. 실행
 
-**이 단계는 사용자가 터미널에서 돌린다.** 커맨드를 안내하고, 실행이 끝나면 G 로 넘어온다고 알려라.
-
 ```bash
 python3 scripts/execute.py {task-name}        # 순차 실행
 python3 scripts/execute.py {task-name} --push  # 실행 후 push
 ```
 
-> **이 세션에서 직접 실행하지 마라.** `execute.py` 는 step 마다 `claude -p` 자식 세션을 띄우고
-> **step 당 최대 30분**(`timeout=1800`)을 기다린다. Bash 도구의 최대 타임아웃은 10분이라 잘리고,
-> 부모 세션이 몇 시간 idle 하며 대기하게 된다. 사용자 입력을 전혀 기다리지 않는 완전 비대화형이라
-> 붙잡고 있을 이유도 없다. 사용자가 굳이 세션에서 돌리길 원하면 **백그라운드로** 띄워라.
+**방법이 두 가지다. 사용자에게 어느 쪽인지 묻고 진행한다.**
+
+#### 방법 1 — 이 세션에서 실행 (기본)
+
+Bash 도구를 **`run_in_background: true`** 로 띄운다. 완료되면 알림이 오고, 그대로 G 로 넘어간다.
+
+> **절대 foreground 로 돌리지 마라.** `execute.py` 는 step 마다 `claude -p` 자식 세션을 띄우고
+> **step 당 최대 30분**(`timeout=1800`)을 기다린다. Bash 도구의 최대 타임아웃은 10분이라 잘린다.
+> 백그라운드는 이 제한을 받지 않는다.
+
+진행 상황을 물으면 **`phases/{task-name}/index.json` 을 읽어 보고한다** — 각 step 의 `status` 와
+`summary` 가 실시간 갱신된다. 로그를 tail 하는 것보다 정확하다.
+
+```bash
+python3 -c "import json;d=json.load(open('phases/{task-name}/index.json'));[print(f\"  {s['step']} {s['name']}: {s['status']}\") for s in d['steps']]"
+```
+
+**폴링하지 마라.** 완료 알림이 자동으로 온다. 사용자가 물을 때만 위 커맨드로 확인한다.
+
+#### 방법 2 — 사용자가 터미널에서 실행
+
+세션을 닫아도 계속 돌고, 스피너로 실시간 진행이 보인다. 오래 걸리는 phase 나 세션을 끝내고
+싶을 때 이쪽이 낫다. 커맨드를 안내하고, 끝나면 G 로 돌아오라고 알린다.
+
+#### 종료 코드로 결과가 갈린다
+
+| 코드 | 뜻 | 다음 행동 |
+|---|---|---|
+| `0` | 전부 완료 | **G. 마무리 점검**으로 |
+| `1` | `error` step 있음 | `error_message` 를 읽고 원인을 진단해 사용자에게 보고. 고친 뒤 그 step 을 `pending` 으로 되돌리고 재실행 |
+| `2` | `blocked` step 있음 | `blocked_reason` 은 대개 API 키·외부 인증 등 **사용자만 풀 수 있는 것**이다. 무엇이 필요한지 알리고 기다린다 |
 
 execute.py가 자동으로 처리하는 것:
 
