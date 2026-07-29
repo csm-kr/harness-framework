@@ -27,7 +27,7 @@
 
 - CRITICAL: 구현 전 실패하는 테스트를 먼저 작성한다(TDD). 훅 자신도 예외가 아니다 — `hooks/test_tdd_guard.sh` 참조.
 - 커밋 메시지는 conventional commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`).
-- vendored 코드(`hooks/ponytail-*`, 흡수한 서드파티 스킬)는 직접 고치지 말고 `scripts/update-*.sh` 로 재fetch 한다. 불가피한 로컬 패치는 스크립트 상단에 명시한다.
+- vendored 코드(`hooks/ponytail-*`, 흡수한 서드파티 스킬)는 직접 고치지 말고 `scripts/update-vendored.sh` 로 재fetch 한다. 불가피한 로컬 패치는 스크립트 상단에 명시한다.
 
 ## 명령어
 
@@ -36,7 +36,7 @@ python3 -m pytest template/scripts/ hooks/ .claude/hooks/   # 파이썬 테스�
 bash hooks/test_tdd_guard.sh                                # TDD 가드 검증
 claude plugin marketplace update harness-framework          # 플러그인 캐시 갱신
 claude plugin list                                          # 로드 상태 확인 (✔ enabled 여야 한다)
-bash scripts/update-ponytail.sh                             # vendored ponytail 갱신
+bash scripts/update-vendored.sh                             # 흡수한 서드파티 스킬·훅 갱신
 ```
 
 > 플러그인을 고친 뒤에는 **반드시 `claude plugin list` 로 `✔ enabled` 를 확인한다.** manifest 오류는 조용히 플러그인 전체를 로드에서 제외한다.

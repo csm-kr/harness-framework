@@ -10,12 +10,18 @@
     {
       "name": "harness",
       "source": "./",
-      "description": "문서를 정본으로 삼아 기획→설계→구현을 phase·step 으로 쪼개 실행하는 스펙 주도 개발 하니스. `/harness:onboard` 로 글로벌 CLAUDE.md 를 세팅하고, `/harness:harness` 로 워크플로우를 진행하고, `/harness:review` 로 정본 대조 리뷰를 돌린다.",
+      "description": "스펙 주도 개발 하니스. `/harness:init` 으로 골격을 주입하고, `/harness:harness` 로 A~F 워크플로우를 진행하고, `/harness:review` 로 정본 대조 리뷰를 돌린다. ponytail·CLAUDE.md 감사·토큰 효율·AI-readiness 스킬 동봉.",
       "author": {
         "name": "csm-kr"
       },
       "category": "workflow",
-      "keywords": ["spec-driven", "workflow", "tdd", "onboarding", "documentation"]
+      "keywords": [
+        "spec-driven",
+        "workflow",
+        "tdd",
+        "onboarding",
+        "documentation"
+      ]
     }
   ]
 }

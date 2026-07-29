@@ -64,14 +64,14 @@ Resolution: env var > config file > `full`.
 
 <!-- LOCAL EDIT: upstream describes the /plugin flow. This harness vendors
      ponytail into .claude/ instead, so updates are a re-fetch.
-     scripts/update-ponytail.sh overwrites this section — restore from git. -->
+     scripts/update-vendored.sh overwrites this section — restore from git. -->
 
 ponytail is vendored into this repo (`.claude/hooks/ponytail-*`,
 `.claude/skills/ponytail*`), not installed as a plugin — `/plugin` does not
 manage it here. To pull upstream changes:
 
 ```bash
-bash scripts/update-ponytail.sh   # re-fetches hooks + skills from upstream main
+bash scripts/update-vendored.sh   # re-fetches hooks + skills from upstream main
 ```
 
 Then restart the session and review `git diff` before committing.
