@@ -144,7 +144,8 @@ claude -p "$(cat <프롬프트 파일 경로>)" --permission-mode acceptEdits
 - 다음 단계 안내: **`/harness:harness` 로 B(준비) → C(논의)** 를 진행한다. C 논의에서
   `/harness:grilling` 으로 **이 프로젝트가 무엇을 만드는 것인지부터 하나씩** 정하고,
   그 결과로 `CLAUDE.md` placeholder(프로젝트명·제품 설명·기술 스택·아키텍처 규칙·§명령어)와
-  `docs/PRD.md` 를 채우고, **필요한 선택 정본을 골라 `docs/` 로 꺼낸다.**
+  `docs/PRD.md`·`ARCHITECTURE.md`·`RULES.md` 의 빈칸을 채우고, **필요한 선택 정본을 골라 `docs/` 로 꺼낸다.**
+  `ARCHITECTURE`·`RULES` 의 `{...}` 는 **웹 예시**라 다른 스택이면 반드시 교체해야 한다.
 
 > **이 스킬은 복사만 한다.** 프로젝트가 무엇인지 여기서 캐묻지 마라 — C 논의가 그 자리다.
 > 여기서 물으면 같은 걸 두 번 묻게 되고, 파일 복사하러 온 사용자를 붙잡아 두게 된다.

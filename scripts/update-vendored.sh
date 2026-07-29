@@ -4,7 +4,9 @@
 #
 # 덮어쓰는 의도적 로컬 패치 (재적용 필요):
 #   hooks/ponytail-mode-tracker.js   /harness: 접두어 처리 (hooks/ 테스트가 잡아준다)
-#   skills/ponytail-help/SKILL.md    업데이트 안내를 이 스크립트로 교체
+#   hooks/ponytail-activate.js       statusline 설치 안내 제거 — 아래에서 그 스크립트를
+#                                    안 받으므로 없는 파일을 가리킨다 (hooks/ 테스트가 잡아준다)
+#   skills/ponytail-help/SKILL.md    업데이트 안내를 플러그인 방식으로 교체 + /harness: 접두어 주석
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -54,7 +56,8 @@ fi
 rm -rf "$TS"
 
 # --- team-ai-toolkit (본인 소유) ------------------------------------------------
-AX=/Users/sungmincho_mac/Desktop/ax-plugin/plugins/team-ai-toolkit/skills
+# 로컬 체크아웃에서 복사한다. 경로는 머신마다 다르므로 HARNESS_AX_SKILLS 로 넘긴다.
+AX="${HARNESS_AX_SKILLS:-$ROOT/../ax-plugin/plugins/team-ai-toolkit/skills}"
 if [ -d "$AX" ]; then
   # -en 판은 받지 않는다 — 한국어판과 같은 루브릭이고 설명문이 매 세션 컨텍스트를 먹는다.
   for s in improve-token-efficiency ai-readiness-cartography; do
@@ -68,4 +71,4 @@ fi
 find "$ROOT/skills" -name "__pycache__" -type d -exec rm -rf {} + 2>/dev/null || true
 
 echo
-echo "다음: python3 -m pytest hooks/ && bash hooks/test_tdd_guard.sh 로 로컬 패치 유실을 확인하고 git diff 를 검토하세요."
+echo "다음: python3 -m pytest tests/ && bash tests/test_tdd_guard.sh 로 로컬 패치 유실을 확인하고 git diff 를 검토하세요."

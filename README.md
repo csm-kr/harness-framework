@@ -55,7 +55,8 @@ my-project/
 `A 골격확인 → B 준비 → C 논의 → D step 설계 → E 파일 생성`
 
 C 논의는 `/harness:grilling` 으로 **한 번에 하나씩** 묻는다 — 무엇을 만드는가, 스택, 검증 방식,
-가드, 필요한 선택 정본. 그 결과로 `CLAUDE.md` 빈칸과 `docs/PRD.md` 가 채워지고 `phases/` 가 생긴다.
+가드, 필요한 선택 정본. 그 결과로 `CLAUDE.md`·`docs/PRD.md`·`ARCHITECTURE.md`·`RULES.md` 의 빈칸이
+채워지고 `phases/` 가 생긴다. **`ARCHITECTURE`·`RULES` 의 `{...}` 는 웹 예시라 반드시 교체해야 한다.**
 
 ```
 my-project/
@@ -130,7 +131,7 @@ step 이 전부 통과해도 **합쳐진 결과가 PRD 와 어긋날 수 있다.
 | `/harness:grilling` | 결정을 하나씩 캐묻는다 — C 논의의 기본 진행 방식 |
 | `/harness:review` | phase 마무리 — 누적 diff 를 정본과 대조 (7항목) |
 | `/harness:ponytail` 외 5 | 과설계 억제 — `-review` `-audit` `-debt` `-gain` `-help` |
-| `/harness:claude-md-improver` · `/harness:revise-claude-md` | CLAUDE.md 감사·개선 |
+| `/harness:claude-md-improver` | CLAUDE.md 감사·개선 (커맨드 `/harness:revise-claude-md` 는 세션 학습 반영) |
 | `/harness:improve-token-efficiency` | 세션 토큰/비용 효율 분석 대시보드 |
 | `/harness:ai-readiness-cartography` | 레포 AI-readiness 감사 대시보드 |
 | `/harness:design-taste-frontend` · `/harness:redesign-existing-projects` | 프론트엔드 디자인 — AI 슬롭 회피 · 기존 UI 리디자인 |
@@ -154,7 +155,7 @@ step 이 전부 통과해도 **합쳐진 결과가 PRD 와 어긋날 수 있다.
 |---|---|---|
 | **A. 골격 확인** | 💬 | `docs/`·`CLAUDE.md`·`execute.py` 유무 확인 → 없으면 `/harness:init` |
 | **B. 준비** | 💬 | 프로젝트에 **실제로 있는** 정본만 읽고 설계 의도 파악 |
-| **C. 논의** | 💬 | `/harness:grilling` 으로 **뭘 만드는지**부터 스택·검증·가드까지 하나씩 합의. 선택 정본을 꺼내고 `CLAUDE.md`·`PRD.md` 를 채운다 |
+| **C. 논의** | 💬 | `/harness:grilling` 으로 **뭘 만드는지**부터 스택·검증·가드까지 하나씩 합의. 선택 정본을 꺼내고 `CLAUDE.md`·`PRD.md`·`ARCHITECTURE.md`·`RULES.md` 의 빈칸을 채운다 |
 | **D. Step 설계** | 💬 | 검증 도구 우선 → step 초안, AC 는 PRD 에서 도출 |
 | **E. 파일 생성** | 💬 | `phases/{task}/index.json` + `step{N}.md` |
 | **F. 실행** | 💬🖥️ | `python3 scripts/execute.py {task}` — 세션(백그라운드) 또는 터미널. foreground 는 도구 타임아웃에 잘린다 |
@@ -186,7 +187,7 @@ F 단계의 `execute.py` 가 자동 처리하는 것: `feat-{task}` 브랜치 ·
 | **위험 명령 차단** (`Bash`) | 플러그인 훅 | 프로젝트 `settings.json` 에 훅을 **추가** (훅은 합쳐진다) |
 | **`.env` 접근 차단** | 프로젝트 `settings.json` 의 `permissions.deny` | 대개 그대로 (플러그인은 권한 설정을 주입할 수 없다) |
 
-기본 TDD 가드는 `.ts/.tsx/.js/.jsx/.mjs/.py` 를 대상으로 하고, 테스트를 **편집 파일이 속한 패키지 루트 + 레포 루트 `tests/`** 범위에서 찾는다. 다른 스택(`.go`·`.rs`·`.gd` 등)이면 프로젝트 가드를 만들어야 한다 — 안 만들면 그 스택에선 아무것도 막지 못한다.
+기본 TDD 가드는 `.ts/.tsx/.js/.jsx/.mjs/.py` 를 대상으로 하고, 테스트를 **편집 파일이 속한 패키지 루트 + 레포 루트 `tests/`** 범위에서 찾는다. 이름은 CamelCase→kebab 과 하이픈↔언더스코어를 함께 인정한다(`my-mod.js` ↔ `test_my_mod.py`). 다른 스택(`.go`·`.rs`·`.gd` 등)이면 프로젝트 가드를 만들어야 한다 — 안 만들면 그 스택에선 아무것도 막지 못한다.
 
 ---
 
@@ -218,6 +219,7 @@ harness-framework/
 │   └── .claude/settings.json #     .env 차단
 │
 ├── docs-catalog/             # ③ 선택 정본 12개 — C 논의에서 골라 꺼낸다
+├── tests/                    # ③ 훅·템플릿 테스트 (사용자에게 배포되지 않게 hooks/ 밖에 둔다)
 ├── vendor/                   # ③ 흡수한 서드파티 라이선스
 ├── scripts/                  # ③ 레포 유지보수 (update-vendored.sh)
 ├── CLAUDE.md                 # ③ 이 레포 개발 규칙 (template/CLAUDE.md 와 다르다)
@@ -231,10 +233,10 @@ harness-framework/
 ## 개발
 
 ```bash
-python3 -m pytest template/scripts/ hooks/ .claude/hooks/   # 파이썬 테스트
-bash hooks/test_tdd_guard.sh                                # TDD 가드 15케이스
-bash hooks/test_danger-guard.sh                             # 위험 명령 차단 14케이스
-bash hooks/test_weekly-check.sh                             # 주간 점검 훅 12케이스
+python3 -m pytest tests/ template/scripts/ .claude/hooks/   # 파이썬 테스트
+bash tests/test_tdd_guard.sh                                # TDD 가드 17케이스
+bash tests/test_danger-guard.sh                             # 위험 명령 차단 14케이스
+bash tests/test_weekly-check.sh                             # 주간 점검 훅 12케이스
 claude plugin marketplace update harness-framework          # 플러그인 캐시 갱신
 claude plugin list                                          # ✔ enabled 확인
 bash scripts/update-vendored.sh                             # 흡수한 서드파티 스킬·훅 갱신
@@ -254,7 +256,7 @@ bash scripts/update-vendored.sh                             # 흡수한 서드�
 | **C. 논의 강화** | `/harness:grilling`(한 번에 하나씩) · 필요한 선택 정본 결정 · 가드 교체안 합의 |
 | **검증 도구 우선** | 기능 step 앞에 headless 검증 도구를 먼저 세운다 (프로젝트 유형별 표) |
 | **가드 3계층** | TDD 가드 · 위험 명령 차단 · `.env` — 각각 고치는 위치가 다르다 |
-| **정본 최소화** | 기본 6 + 선택 12 (`docs-catalog/`). step 당 주입량 24.6KB → 6.5KB |
+| **정본 최소화** | 기본 6 + 선택 12 (`docs-catalog/`). step 당 주입량 19.9KB → 6.6KB |
 | **G. 마무리 점검** | `/harness:review` 7항목 — 누적 diff 를 정본과 대조 |
 
 TDD 가드는 [jha0313/YOUTUBE](https://github.com/jha0313/YOUTUBE) `harness_demo/scripts/hooks/tdd-guard.sh`
