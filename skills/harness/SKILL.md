@@ -208,8 +208,12 @@ npm run lint
 UI를 변경하는 step이면 아래 **디자인 리뷰 AC**도 통과해야 한다:
 
 - AI 슬롭 안티패턴을 사용하지 않는다: backdrop-filter blur(글래스모피즘), gradient-text, "Powered by AI" 배지, 네온 글로우 애니메이션, 보라/인디고 브랜드 색, 균일한 rounded-2xl, 배경 gradient orb.
-- `docs/DESIGN_GUIDE.md` · `docs/SCREENS.md` 가 **이 프로젝트에 있으면** 그 토큰·컴포넌트 규격·카피와 일치한다.
+- `docs/DESIGN_GUIDE.md` · `docs/SCREENS.md` 가 **이 프로젝트에 있으면** 그 토큰·컴포넌트 규격·카피와 일치한다. **정본이 스킬보다 우선한다** — DESIGN_GUIDE 가 폰트·색을 정했으면 스킬 기본값을 따르지 마라.
+- 새 화면을 만들면 `/harness:design-taste-frontend`, 기존 화면을 고치면 `/harness:redesign-existing-projects` 를 쓴다.
+  단 전자는 **랜딩·포트폴리오·리디자인 전용**이다 — 대시보드·데이터 테이블·다단계 제품 UI 는 대상 밖이니 그럴 땐 부르지 마라.
 - gstack 이 설치돼 있으면 `/design-review` 로 변경 화면을 검증한다.
+
+> 디자인 스킬은 ponytail(최소 코드)과 방향이 다르다. **이 AC 로 디자인 스킬을 부른 step 에서는 디자인 스킬이 우선한다.**
 
 ## 검증 절차
 

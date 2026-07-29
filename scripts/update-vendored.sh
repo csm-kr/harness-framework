@@ -38,6 +38,21 @@ else
   echo "SKIP: claude-md-management 캐시 없음 — claude plugin install 후 다시 실행" >&2
 fi
 
+# --- taste-skill (MIT, leonxlnx) -----------------------------------------------
+# 13개 중 2개만 쓴다. 나머지는 이미지 생성·스타일 프리셋·구버전이라 안 받는다.
+# output-skill 은 특히 받지 마라 — "brevity 를 최적화하지 마라" 라서 ponytail 과 정면 충돌한다.
+# 업스트림 디렉토리명과 SKILL 의 name: 이 달라, 여기서 name: 기준으로 맞춰 받는다.
+TS=$(mktemp -d)
+if git clone --depth 1 -q https://github.com/leonxlnx/taste-skill "$TS" 2>/dev/null; then
+  cp "$TS/skills/taste-skill/SKILL.md"    "$ROOT/skills/design-taste-frontend/SKILL.md"
+  cp "$TS/skills/redesign-skill/SKILL.md" "$ROOT/skills/redesign-existing-projects/SKILL.md"
+  cp "$TS/LICENSE" "$ROOT/vendor/taste-skill-LICENSE"
+  echo "taste-skill 갱신 완료"
+else
+  echo "SKIP: taste-skill clone 실패" >&2
+fi
+rm -rf "$TS"
+
 # --- team-ai-toolkit (본인 소유) ------------------------------------------------
 AX=/Users/sungmincho_mac/Desktop/ax-plugin/plugins/team-ai-toolkit/skills
 if [ -d "$AX" ]; then

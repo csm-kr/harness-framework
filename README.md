@@ -47,7 +47,7 @@ claude plugin details harness
 
 ---
 
-## 플러그인이 주는 것 (스킬 12 + 커맨드 1 + 훅 6)
+## 플러그인이 주는 것 (스킬 14 + 커맨드 1 + 훅 6)
 
 | 스킬 | 용도 |
 |---|---|
@@ -58,10 +58,11 @@ claude plugin details harness
 | `/harness:claude-md-improver` · `/harness:revise-claude-md` | CLAUDE.md 감사·개선 |
 | `/harness:improve-token-efficiency` | 세션 토큰/비용 효율 분석 대시보드 |
 | `/harness:ai-readiness-cartography` | 레포 AI-readiness 감사 대시보드 |
+| `/harness:design-taste-frontend` · `/harness:redesign-existing-projects` | 프론트엔드 디자인 — AI 슬롭 회피 · 기존 UI 리디자인 |
 
 훅 6개: `SessionStart` 2개(ponytail 주입 · 주간 점검 제안) · `SubagentStart` · `UserPromptSubmit`(ponytail) + `PreToolUse` 2개(TDD 가드 · 위험 명령 차단). **전부 Node 라 mac·Ubuntu·Windows 에서 동일하게 돈다.**
 
-세션당 상시 비용은 **~2,300 토큰**이다(`claude plugin details harness` 로 실측).
+세션당 상시 비용은 **~2,500 토큰**이다(`claude plugin details harness` 로 실측). 스킬은 **description 만 상시**고 본문은 부를 때만 로드된다.
 
 ### 선택 설치 — 없어도 A~F 는 그대로 돈다
 
@@ -121,6 +122,8 @@ execute.py 가 자동 처리하는 것: `feat-{task}` 브랜치 · 가드레일 
 
 > **주의** — ponytail 의 "trivial 한 코드엔 테스트 생략" 규칙은 이 하니스의 TDD 가드와 방향이 다르다. 충돌하면 `/ponytail lite` 로 낮추거나 `CLAUDE.md` 에 우선순위를 명시한다.
 >
+> **디자인 스킬과도 방향이 다르다.** `design-taste-frontend` 는 *"순수 텍스트 페이지는 미니멀리즘이 아니라 미완성"* 이라고 본다 — ponytail 의 "최소 코드" 와 UI step 에서 부딪힌다. **디자인 스킬을 명시적으로 부른 step 에서는 그쪽이 우선한다** (ponytail 도 "명시적으로 요청된 것은 간소화하지 않는다"). 계속 걸리면 그 step 동안 `/ponytail lite`.
+>
 > `/harness:review` 와 `/harness:ponytail-review` 는 역할이 다르다 — 전자는 정본 대조·정합성, 후자는 **과설계만** 본다(정확성·보안·성능은 명시적 범위 밖). 상호 보완이므로 둘 다 돌려도 된다.
 
 ---
@@ -130,7 +133,7 @@ execute.py 가 자동 처리하는 것: `feat-{task}` 브랜치 · 가드레일 
 ```
 harness-framework/
 ├── .claude-plugin/           # ① 플러그인 매니페스트 (plugin.json · marketplace.json)
-├── skills/                   # ① 스킬 12개
+├── skills/                   # ① 스킬 14개
 ├── hooks/                    # ① 훅 (전부 Node — mac·Ubuntu·Windows 공용)
 ├── commands/                 # ① /revise-claude-md
 │
@@ -169,4 +172,5 @@ bash scripts/update-vendored.sh                             # 흡수한 서드�
 ## 라이선스
 
 - ponytail — MIT, [hooks/ponytail-LICENSE](./hooks/ponytail-LICENSE)
+- design-taste-frontend / redesign-existing-projects — MIT, [vendor/taste-skill-LICENSE](./vendor/taste-skill-LICENSE) ([leonxlnx/taste-skill](https://github.com/leonxlnx/taste-skill) 13개 중 2개만 사용)
 - claude-md-improver / revise-claude-md — Apache 2.0, [vendor/claude-md-management-LICENSE](./vendor/claude-md-management-LICENSE)
