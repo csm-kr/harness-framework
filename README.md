@@ -54,7 +54,7 @@ claude plugin details harness
 | `/harness:init` | 골격 주입 — `template/` → 프로젝트 (프로젝트당 1회) |
 | `/harness:harness` | A~F 워크플로우 진행 |
 | `/harness:grilling` | 결정을 하나씩 캐묻는다 — C 논의의 기본 진행 방식 |
-| `/harness:review` | 누적 diff 를 정본과 대조하는 통합 리뷰 (4그룹·14항목) |
+| `/harness:review` | phase 마무리 — 누적 diff 를 정본과 대조 (7항목) |
 | `/harness:ponytail` 외 5 | 과설계 억제 — `-review` `-audit` `-debt` `-gain` `-help` |
 | `/harness:claude-md-improver` · `/harness:revise-claude-md` | CLAUDE.md 감사·개선 |
 | `/harness:improve-token-efficiency` | 세션 토큰/비용 효율 분석 대시보드 |
@@ -84,6 +84,7 @@ claude plugin details harness
 | **D. Step 설계** | 검증 도구 우선 → step 초안, AC 는 PRD 에서 도출 |
 | **E. 파일 생성** | `phases/{task}/index.json` + `step{N}.md` |
 | **F. 실행** | `python3 scripts/execute.py {task}` |
+| **G. 마무리** | 모든 step 완료 후 `/harness:review` — 누적 diff 점검 (건너뛰지 않는다) |
 
 ```bash
 python3 scripts/execute.py {task}          # phase 순차 실행 (자가 교정 포함)
@@ -103,7 +104,9 @@ execute.py 가 자동 처리하는 것: `feat-{task}` 브랜치 · 가드레일 
 | ① **Step AC** | 이 step 이 PRD 요구를 충족하는가 (lint·build·test 등 실행 가능 커맨드) | `step{N}.md` §AC | step 진행 중 (전방 게이트) |
 | ② **PreToolUse 가드 훅** | 테스트 없는 편집·파괴적 명령·비밀 노출 사전 차단 | 플러그인 훅 + 프로젝트 `permissions.deny` | 도구 실행 직전 |
 
-**`CLAUDE.md` §명령어의 검증 커맨드 = 모든 step AC 의 객관적 공통 부분집합**이다. 정성 리뷰가 필요하면 `/harness:review` 로 누적 diff 를 정본과 대조한다(강제 게이트가 아닌 수동 점검).
+**`CLAUDE.md` §명령어의 검증 커맨드 = 모든 step AC 의 객관적 공통 부분집합**이다.
+
+여기에 **③ phase 마무리 점검**이 붙는다 — 워크플로우 G 단계에서 `/harness:review` 로 누적 diff 를 정본과 대조한다. step 검증은 그 step 하나만 보므로, step 10개가 개별적으로 다 통과해도 합쳐진 결과가 PRD 와 어긋날 수 있다. 빠진 유저 플로우 분기 · `completed` 로 표시됐지만 미완인 step · 갱신 안 된 정본은 누적 diff 를 봐야 보인다.
 
 ### 가드 3종 — 고치는 위치가 다르다
 

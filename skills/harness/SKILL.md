@@ -272,3 +272,25 @@ execute.py가 자동으로 처리하는 것:
 
 - step 실행 중 발생한 이슈(`error_message`·`blocked_reason`, 반복되는 실수)는 `docs/ISSUES.md`의 이슈 로그에 남긴다.
 - 같은 이슈가 **3회 이상 반복되면** `docs/RULES.md`의 불변 규칙으로 승격해, 이후 step이 같은 실수를 되풀이하지 않도록 한다.
+
+### G. phase 마무리 점검 (CRITICAL — 건너뛰지 마라)
+
+모든 step 이 `completed` 가 되면 **끝내기 전에 `/harness:review` 를 실행한다.**
+
+```bash
+python3 -c "import json;d=json.load(open('phases/{task-name}/index.json'));print([s['status'] for s in d['steps']])"
+```
+
+전부 `completed` 면 → `/harness:review`
+
+**이유: step 검증은 그 step 하나만 본다.** step 10개가 개별적으로 다 통과해도 합쳐진 결과가
+PRD 요구와 어긋날 수 있다 — 빠진 유저 플로우 분기, `completed` 로 표시됐지만 실제로는 미완인 step,
+코드는 고쳤는데 갱신 안 된 정본. 이것들은 누적 diff 를 봐야만 보인다.
+
+리뷰에서 `❌` 가 나오면:
+
+- **AC 누락(3번)** → 해당 step 의 `status` 를 `pending` 으로 되돌리고 `execute.py` 재실행
+- **정본 갱신 누락(7번)** → 해당 정본을 지금 갱신한다. 안 하면 다음 phase 가 낡은 정본을 주입받는다
+- 그 외 → 수정 후 재점검
+
+`/harness:review` 를 돌리지 않고 "완료" 라고 보고하지 마라.
