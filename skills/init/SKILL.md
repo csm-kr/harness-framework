@@ -44,7 +44,7 @@ ls CLAUDE.md docs/ scripts/execute.py .claude/settings.json 2>&1
 | `$TPL/scripts/execute.py` `test_execute.py` | `./scripts/` | 복사 | 아래 §2-1 |
 | `$TPL/.claude/settings.json` | `./.claude/settings.json` | 복사 | 아래 §2-2 (병합) |
 
-**`docs-catalog/` 는 복사하지 않는다.** 이건 `template/` 밖에 있는 **선택 정본 11개의 카탈로그**다
+**`docs-catalog/` 는 복사하지 않는다.** 이건 `template/` 밖에 있는 **선택 정본 카탈로그**다
 (`DB` · `API` · `SECURITY` · `DESIGN_GUIDE` 등). 이유: `scripts/execute.py` 가 `docs/*.md` 전부를 매 step
 프롬프트에 주입하므로, 안 쓰는 정본을 깔아두면 step 마다 토큰을 먹고 빈 `{placeholder}` 가 실제 스펙으로
 오독된다. 필요한 것은 `/harness:harness` **C 논의**에서 스택이 정해진 뒤 골라 꺼낸다.
@@ -119,6 +119,8 @@ claude -p "$(cat <프롬프트 파일 경로>)" --permission-mode acceptEdits
 
 - 복사한 파일 / 유지한 파일 / 건너뛴 것과 그 이유
 - `.claude/settings.json` 에 추가한 `permissions.deny` 항목
+- **`.bak` 를 남겼으면 경로를 나열하고, 내용 확인 후 지우라고 알린다.** 이유: `.gitignore` 에 안 걸려
+  있으면 그대로 커밋된다 — 백업은 이 작업 한정이지 레포에 남길 것이 아니다.
 - 루틴을 만들었으면 ID·주기(한국 시간)·대상 레포·URL
 - 다음 단계 안내: **`/harness:harness` 로 B(준비) → C(논의)** 를 진행해 `CLAUDE.md` 의 placeholder
   (기술 스택·아키텍처 규칙·§명령어)를 이 프로젝트에 맞게 채우고, **필요한 선택 정본을 골라 `docs/` 로 꺼낸다.**
